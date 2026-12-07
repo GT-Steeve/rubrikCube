@@ -1,5 +1,6 @@
 v0.00.1 = fondation
 v0.00.2 = début Instruction étape + polish rotation + indication meta
+v0.00.3 = Polish figure
 
 ** next Idea **
 poursuivre Instruction étape

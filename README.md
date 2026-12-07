@@ -5,7 +5,7 @@
 <h1 align="center">rubrikCube</h1>
 
 <p align="center">
-  <strong>Version v0.00.2</strong> · HTML / CSS / JS · Licence MIT
+  <strong>Version v0.00.3</strong> · HTML / CSS / JS · Licence MIT
 </p>
 
 Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
@@ -60,9 +60,18 @@ Chaque étape tient sur un seul écran, à côté du cube : son **titre**, son *
 Ces boutons s'appuient sur `js/solver.js`, qui résout chaque étape **depuis n'importe quel mélange** : recherche des coups les plus courts pour la croix, puis les règles de la méthode débutant. Testé sur 300 mélanges aléatoires : 300 réussites, moins de 25 ms par résolution complète.
 
 ### 3. Mode « Figures »
-Une bibliothèque de figures. Chaque figure part d'un cube résolu et se joue mouvement par mouvement dans un lecteur (début, précédent, lecture/pause, suivant, fin) :
+Une bibliothèque de figures, présentée **comme le mode Apprendre** : une figure par page (nom, difficulté, description, formule), des pastilles et « Précédent / Suivant » pour passer de l'une à l'autre. Toutes les figures sont accessibles dans n'importe quel ordre, et chacune part d'un **cube résolu** (changer de figure remet le cube résolu).
+
+| Bouton | Effet |
+|--------|-------|
+| 🧭 **Aide** | Des **flèches** montrent chaque mouvement de la formule, à faire soi-même. En cas d'erreur, l'aide demande simplement de défaire le mauvais mouvement. |
+| ↶ **Revenir** | Remet le cube résolu, avec un fondu. |
+| ▶ **Démonstration** | Le cube fait la figure tout seul, flèches à l'appui, puis laisse **10 s** pour admirer le résultat avant de revenir au cube résolu. Ne valide pas la figure. |
+
+Un badge indique en direct si la figure est sur le cube (« ✔ Réalisée » / « ⏳ À faire ») ; une fois obtenue soi-même, sa pastille passe en ✔.
 
 | Figure | Algorithme | Difficulté |
+
 |--------|-----------|------------|
 | Damier | `M2 E2 S2` | ⭐ |
 | Six points | `U D' R L' F B' U D'` | ⭐ |
@@ -74,7 +83,7 @@ Une bibliothèque de figures. Chaque figure part d'un cube résolu et se joue mo
 > Tous ces algorithmes ont été vérifiés sur le modèle du cube (`js/cube-model.js`).
 
 ### 4. Page « À propos »
-Le but du projet, son fonctionnement, la technique utilisée et la **version** (aussi affichée dans le pied de page).
+Le but du projet, son fonctionnement, la technique utilisée et la **version** (aussi affichée dans le pied de page). Le cube n'y est pas affiché : le texte prend toute la largeur.
 
 ### 5. Interface
 - Thème **clair / sombre** (☀️ / 🌙), mémorisé d'une visite à l'autre.
@@ -102,7 +111,6 @@ Le sens horaire se lit **en regardant la face en question**.
 ### Raccourcis clavier
 - `R L U D F B M E S X Y Z` : quart de tour horaire, **Maj** + lettre : antihoraire.
 - `Ctrl + Z` : annuler le dernier mouvement fait à la main.
-- Dans le lecteur des figures : `Espace` lecture / pause, `←` / `→` mouvement précédent / suivant.
 
 ---
 
@@ -130,8 +138,8 @@ rubrikCube/
 │   ├── controls.js       # Souris, tactile (1 et 2 doigts), clavier
 │   ├── notation.js       # Notation ("R U R' U'" ↔ liste de mouvements)
 │   ├── solver.js         # Résolution de chaque étape depuis n'importe quel état
-│   ├── guide.js          # Bouton « Aide » : flèches, attend le bon mouvement
-│   ├── player.js         # Lecteur pas à pas (mode Figures)
+│   ├── guide.js          # Bouton « Aide » : flèches, attend le bon mouvement (étapes et figures)
+│   ├── player.js         # Lecteur pas à pas (plus utilisé par les modes depuis v0.00.3)
 │   └── modes/
 │       ├── learn.js      # Mode Apprendre
 │       ├── patterns.js   # Mode Figures
@@ -169,6 +177,7 @@ On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la
 
 | Version | Contenu |
 |---------|---------|
+| **v0.00.3** | Mode **Figures** aux couleurs d'Apprendre : une figure par page, pastilles, **Aide** (flèches, mauvais mouvement à défaire), **Démonstration** (minuteur de 10 s) et **Revenir** (cube résolu), badge « Réalisée » en direct. Le cube n'est plus affiché sur la page **À propos**. |
 | **v0.00.2** | Une étape = un objectif + **Aide** (flèches sur le cube), **Démonstration** (avec minuteur, ne valide pas l'étape) et **Revenir** (retour exact au début de l'étape). Solveur de la méthode débutant. Étapes à débloquer dans l'ordre. Rotation libre de la vue, gestes à **deux doigts** (vue, pincement, torsion). Icône, logo, aperçu de partage Open Graph. Page **À propos**, version dans le pied de page. Licence MIT et `.gitignore`. |
 | **v0.00.1** | Fondation : cube 3D en CSS, mouvements à la souris et au doigt, mode Apprendre, mode Figures, thème clair / sombre, menu mobile. |
 

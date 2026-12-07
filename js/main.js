@@ -236,6 +236,8 @@ function setMode(name) {
     tab.classList.toggle('active', active);
     tab.setAttribute('aria-selected', String(active));
   });
+  // Le mode est noté sur <body> : la page « À propos » masque le cube via le CSS
+  document.body.dataset.mode = name;
   const panel = $('#panel');
   panel.innerHTML = '';
   panel.scrollTop = 0;

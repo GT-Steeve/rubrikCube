@@ -22,7 +22,9 @@ export function mountAbout(panel) {
         <li><strong>Apprendre</strong> : 7 étapes, chacune avec son objectif. L'<em>Aide</em>
         pose des flèches sur le cube pour chaque mouvement à faire, la <em>Démonstration</em>
         montre l'étape, et <em>Revenir</em> ramène au début de l'étape.</li>
-        <li><strong>Figures</strong> : des motifs à reproduire mouvement par mouvement.</li>
+        <li><strong>Figures</strong> : des motifs à reproduire depuis un cube résolu, avec
+        la même présentation qu'Apprendre : une figure par page, <em>Aide</em> (flèches),
+        <em>Démonstration</em> et <em>Revenir</em> (retour au cube résolu).</li>
         <li><strong>Gestes</strong> : glisse un sticker pour tourner une face, glisse le fond
         (ou deux doigts) pour tourner la vue, pince pour zoomer.</li>
       </ul>

@@ -5,9 +5,10 @@
  *
  * Si l'utilisateur fait un autre mouvement, la solution est recalculée depuis
  * le nouvel état : on ne peut pas « se perdre ».
+ * Pour une suite fixée (figures), un mauvais mouvement est simplement à défaire.
  */
 import { solveUpTo } from './solver.js';
-import { isRotation } from './notation.js';
+import { isRotation, invertMove } from './notation.js';
 import { stepStatuses } from '../data/steps.js';
 
 export class Guide {
@@ -30,7 +31,21 @@ export class Guide {
   start(stepIndex) {
     this.active = true;
     this.step = stepIndex;
+    this.fixed = null;
     this.recompute();
+  }
+
+  /**
+   * Lance le guide sur une suite de mouvements donnée (figures).
+   * @param {Function} onDone  appelée quand tous les mouvements ont été faits
+   */
+  startMoves(moves, onDone) {
+    this.active = true;
+    this.step = -1;
+    this.fixed = { onDone };
+    this.moves = moves.slice();
+    this.index = 0;
+    this.show();
   }
 
   stop() {
@@ -81,6 +96,12 @@ export class Guide {
   }
 
   finish() {
+    if (this.fixed) {
+      const { onDone } = this.fixed;
+      this.stop();
+      if (onDone) onDone();
+      return;
+    }
     const done = stepStatuses(this.app.model)[this.step];
     this.stop();
     if (done) this.app.toast('✔ Étape terminée, bravo !');
@@ -108,6 +129,12 @@ export class Guide {
         this.show();
         return;
       }
+    }
+    if (this.fixed) {
+      // Suite fixée : il suffit de défaire le mauvais mouvement
+      this.moves.splice(this.index, 0, invertMove(got));
+      this.show();
+      return;
     }
     this.recompute(); // autre mouvement : nouvelle solution depuis l'état actuel
   }
