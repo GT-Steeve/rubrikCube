@@ -9,15 +9,23 @@
  */
 import { moveToTurn } from './notation.js';
 
-/** Les 6 directions d'un cubie : classe CSS et normale. */
+/**
+ * Les 6 directions d'un cubie : classe CSS, normale, et repère 2D de la face
+ * (X = vers la droite du sticker, Y = vers le bas du sticker), en coordonnées
+ * du modèle. Sert à orienter les flèches du guide dans le plan de chaque face.
+ */
 const DIRS = [
-  { cls: 'px', n: [1, 0, 0] },
-  { cls: 'nx', n: [-1, 0, 0] },
-  { cls: 'py', n: [0, 1, 0] },
-  { cls: 'ny', n: [0, -1, 0] },
-  { cls: 'pz', n: [0, 0, 1] },
-  { cls: 'nz', n: [0, 0, -1] },
+  { cls: 'px', n: [1, 0, 0], X: [0, 0, -1], Y: [0, -1, 0] },
+  { cls: 'nx', n: [-1, 0, 0], X: [0, 0, 1], Y: [0, -1, 0] },
+  { cls: 'py', n: [0, 1, 0], X: [1, 0, 0], Y: [0, 0, 1] },
+  { cls: 'ny', n: [0, -1, 0], X: [1, 0, 0], Y: [0, 0, -1] },
+  { cls: 'pz', n: [0, 0, 1], X: [1, 0, 0], Y: [0, -1, 0] },
+  { cls: 'nz', n: [0, 0, -1], X: [-1, 0, 0], Y: [0, -1, 0] },
 ];
+
+const AXIS_VEC = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 
 const CSS_ROTATE = { x: 'rotateX', y: 'rotateY', z: 'rotateZ' };
 
@@ -34,6 +42,12 @@ function rotY(deg) {
   const c = Math.cos(rad(deg));
   const s = Math.sin(rad(deg));
   return [[c, 0, s], [0, 1, 0], [-s, 0, c]];
+}
+
+function rotZ(deg) {
+  const c = Math.cos(rad(deg));
+  const s = Math.sin(rad(deg));
+  return [[c, -s, 0], [s, c, 0], [0, 0, 1]];
 }
 
 function matMul(a, b) {
@@ -80,6 +94,7 @@ export class CubeView {
     this.duration = 300; // ms par quart de tour
     this.zoom = 1;
     this.fit = 1; // réduction automatique si la scène manque de place
+    this.fade = 1; // petit rétrécissement pendant la transition de « Revenir »
     this.orientation = DEFAULT_ORIENTATION();
     this.queue = Promise.resolve();
     this.pending = 0;
@@ -108,6 +123,7 @@ export class CubeView {
         face.dataset.id = cubie.id;
         face.dataset.dir = i;
         const sticker = el('div', 'sticker');
+        sticker.appendChild(el('span', 'arrow')); // flèche du guide (vide sinon)
         face.appendChild(sticker);
         node.appendChild(face);
         stickers[d.cls] = sticker;
@@ -132,6 +148,61 @@ export class CubeView {
         stickers[d.cls].dataset.c = s ? s.c : '';
       }
     }
+    this.renderGuide();
+  }
+
+  // -------------------------------------------------------------- Guide
+
+  /** Affiche (ou efface avec null) les flèches du mouvement à faire. */
+  setGuide(move) {
+    this.guideMove = move;
+    this.renderGuide();
+  }
+
+  /**
+   * Surligne la couche qui doit tourner et place sur chacun de ses stickers
+   * une flèche dans le sens du mouvement. Sur le centre de la face qui tourne,
+   * un ↻ / ↺ indique le sens (vu en face de cette face).
+   */
+  renderGuide() {
+    for (const { stickers } of this.cubieEls.values()) {
+      for (const sticker of Object.values(stickers)) {
+        sticker.classList.remove('guided');
+        sticker.firstChild.textContent = '';
+      }
+    }
+    if (!this.guideMove) return;
+
+    const turn = moveToTurn(this.guideMove);
+    const axis = AXIS_VEC[turn.axis];
+    const sign = Math.sign(turn.angle);
+    const half = Math.abs(turn.angle) === 180;
+
+    for (const cubie of this.model.cubiesInTurn(turn)) {
+      const { stickers } = this.cubieEls.get(cubie.id);
+      for (const s of cubie.stickers) {
+        const d = DIRS.find((dir) => sameVec(dir.n, s.n));
+        const sticker = stickers[d.cls];
+        const arrow = sticker.firstChild;
+        sticker.classList.add('guided');
+
+        // Vitesse du sticker pendant la rotation : axe × position
+        const v = cross3(axis, cubie.pos).map((c) => c * sign);
+        const dx = dot3(v, d.X);
+        const dy = dot3(v, d.Y);
+        if (Math.abs(dx) + Math.abs(dy) < 1e-6) {
+          // Centre de la face qui tourne : sens de rotation vu de face
+          const clockwise = dot3(axis, s.n) * sign < 0;
+          arrow.textContent = half ? '2×' : clockwise ? '↻' : '↺';
+          arrow.style.transform = 'none';
+          arrow.classList.add('spin');
+        } else {
+          arrow.textContent = half ? '⇉' : '➜';
+          arrow.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+          arrow.classList.remove('spin');
+        }
+      }
+    }
   }
 
   // --------------------------------------------------------------- Vue
@@ -145,7 +216,7 @@ export class CubeView {
       m[0][2], m[1][2], m[2][2], 0,
       0, 0, 0, 1,
     ].map((v) => v.toFixed(6));
-    const scale = this.zoom * this.fit;
+    const scale = this.zoom * this.fit * this.fade;
     this.cubeEl.style.transform = `scale(${scale.toFixed(4)}) matrix3d(${cols.join(',')})`;
   }
 
@@ -180,10 +251,60 @@ export class CubeView {
     this.updateView();
   }
 
-  /** Remet le cube dans sa position de départ (le zoom n'est pas modifié). */
+  /** Fait pivoter le cube dans le plan de l'écran (torsion à deux doigts). Positif = sens horaire. */
+  rotateViewZ(deg) {
+    this.orientation = orthonormalize(matMul(rotZ(deg), this.orientation));
+    this.updateView();
+  }
+
+  /** Remet le cube dans sa position de départ, en douceur (le zoom n'est pas modifié). */
   resetView() {
+    this.cubeEl.classList.add('smooth');
     this.orientation = DEFAULT_ORIENTATION();
     this.updateView();
+    clearTimeout(this.smoothTimer);
+    this.smoothTimer = setTimeout(() => this.cubeEl.classList.remove('smooth'), 500);
+  }
+
+  /** Orientation actuelle de la vue (copie), pour pouvoir y revenir plus tard. */
+  getOrientation() {
+    return this.orientation.map((row) => row.slice());
+  }
+
+  /**
+   * Remet le cube dans un état sauvegardé (modèle cloné) avec une transition :
+   * le cube s'estompe, reprend l'état sauvegardé, puis revient en douceur dans
+   * l'orientation donnée (par défaut : la vue de départ, bien centrée).
+   */
+  restore(saved, orientation = DEFAULT_ORIENTATION()) {
+    return this.enqueue(async () => {
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      this.setGuide(null);
+      // Le fondu se fait sur la SCÈNE et non sur le cube : une opacité posée
+      // sur un élément en preserve-3d aplatit la 3D et peut faire disparaître
+      // les faces avec l'accélération graphique.
+      this.root.classList.add('fading');
+      this.cubeEl.classList.add('smooth');
+      this.fade = 0.8;
+      this.updateView();
+      try {
+        await pause(220);
+        this.model.copyFrom(saved);
+        this.render();
+        this.orientation = orientation.map((row) => row.slice());
+        this.fade = 1;
+        this.updateView();
+        this.root.classList.remove('fading');
+        await pause(450);
+      } finally {
+        // Toujours rendre le cube visible, quoi qu'il arrive
+        this.fade = 1;
+        this.root.classList.remove('fading');
+        this.cubeEl.classList.remove('smooth');
+        this.updateView();
+      }
+      this.emit({ type: 'restore' });
+    });
   }
 
   /**

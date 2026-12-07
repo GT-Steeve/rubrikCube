@@ -69,6 +69,23 @@ export function formatAlgorithm(moves) {
   return moves.map(formatMove).join(' ');
 }
 
+const MOVE_LABELS = {
+  R: 'face de droite', L: 'face de gauche', U: 'face du haut', D: 'face du bas',
+  F: 'face avant', B: 'face arrière',
+  M: 'tranche du milieu (verticale)', E: 'tranche du milieu (horizontale)', S: 'tranche du milieu (de face)',
+  r: 'deux couches de droite', l: 'deux couches de gauche', u: 'deux couches du haut',
+  d: 'deux couches du bas', f: 'deux couches avant', b: 'deux couches arrière',
+  x: 'cube entier (comme R)', y: 'cube entier (comme U)', z: 'cube entier (comme F)',
+};
+
+/** "R'" → "face de droite, sens antihoraire" */
+export function describeMove(move) {
+  const sens = Math.abs(move.amount) === 2 ? 'demi-tour' : move.amount > 0 ? 'sens horaire' : 'sens antihoraire';
+  return `${MOVE_LABELS[move.name]}, ${sens}`;
+}
+
+export const isRotation = (move) => move.name === 'x' || move.name === 'y' || move.name === 'z';
+
 export function invertMove(move) {
   return { name: move.name, amount: -move.amount };
 }

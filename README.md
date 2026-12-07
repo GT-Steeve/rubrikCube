@@ -1,6 +1,14 @@
-# 🧊 rubrikCube
+<p align="center">
+  <img src="assets/icon.svg" alt="" width="96" height="96">
+</p>
 
-Application web pour **apprendre à résoudre un Rubik's Cube 3×3** et **réaliser des figures** (fleur, damier…), guidée **étape par étape** sur un **cube virtuel en 3D**.
+<h1 align="center">rubrikCube</h1>
+
+<p align="center">
+  <strong>Version v0.00.2</strong> · HTML / CSS / JS · Licence MIT
+</p>
+
+Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
 
 > **V1** : HTML, CSS et JavaScript natifs uniquement, sans framework, sans bibliothèque et sans build.
 > **V2** : passage du rendu 3D à [three.js](https://threejs.org/).
@@ -9,47 +17,50 @@ Application web pour **apprendre à résoudre un Rubik's Cube 3×3** et **réali
 
 ## 🎯 Objectifs
 
-- Manipuler un cube 3D virtuel : rotation de la vue et mouvements des faces.
-- Apprendre la **méthode débutant** (couche par couche) avec un guide pas à pas.
+- Manipuler un cube 3D virtuel : rotation de la vue et mouvements des faces, à la souris ou au doigt.
+- Apprendre la **méthode débutant** (couche par couche) avec une aide qui montre chaque mouvement sur le cube.
 - Reproduire des **figures** (patterns) en suivant les mouvements un par un.
 - Comprendre la **notation** officielle (R, U, F, L, D, B, ', 2…).
 
 ---
 
-## ✨ Fonctionnalités (V1)
+## ✨ Fonctionnalités
 
 ### 1. Cube virtuel 3D
-- Rendu en **CSS 3D** (`perspective`, `transform-style: preserve-3d`, `rotate3d`).
-- 26 cubies visibles avec leurs stickers colorés.
+- Rendu en **CSS 3D** (`perspective`, `transform-style: preserve-3d`, `matrix3d`).
+- **Mélangé au démarrage** : prêt à être résolu.
 - **Glisser un sticker** (souris ou doigt) : la face tourne dans le sens du geste.
-- **Glisser le fond** : la vue tourne autour du cube.
-- Curseurs de **zoom** et de **vitesse** d'animation.
-- Animation des mouvements de faces.
+- **Glisser le fond** : la vue tourne librement autour du cube, sans limite.
+- **Deux doigts** (mobile), n'importe où : glisser pour tourner la vue, **pincer** pour zoomer, **tourner les doigts** pour faire pivoter le cube.
+- Boutons **🎯 Recentrer** et **🔀 Mélanger**, curseurs de **zoom** et de **vitesse**.
+- Le cube s'adapte à la place disponible (téléphone, ordinateur).
 - Raccourcis clavier en bonus sur ordinateur.
 
-### 2. Mode « Apprendre » : résolution guidée
-Le guide suit la méthode débutant en 7 étapes :
+### 2. Mode « Apprendre »
+La méthode débutant en 7 étapes :
 
 | # | Étape | Objectif |
 |---|-------|----------|
-| 1 | Croix blanche | Former une croix sur la face blanche, arêtes alignées avec les centres |
-| 2 | Coins blancs | Compléter la première couronne |
+| 1 | Croix blanche | Former une croix blanche, arêtes alignées avec les centres voisins |
+| 2 | Coins blancs | Compléter la face blanche et la première couronne |
 | 3 | Deuxième couronne | Placer les 4 arêtes du milieu |
-| 4 | Croix jaune | Orienter les arêtes de la face jaune |
-| 5 | Face jaune | Orienter les coins jaunes |
-| 6 | Coins jaunes | Permuter les coins |
-| 7 | Arêtes jaunes | Permuter les arêtes : cube résolu 🎉 |
+| 4 | Croix jaune | Former une croix jaune sur la face opposée au blanc |
+| 5 | Face jaune | Rendre toute la face jaune |
+| 6 | Coins jaunes | Mettre les 4 coins jaunes à leur place |
+| 7 | Arêtes jaunes | Placer les dernières arêtes : cube résolu 🎉 |
 
-Le guide est découpé en **petites pages** (objectif, explications, puis un cas d'entraînement par page) avec une pagination « Précédent / Suivant » et 7 pastilles pour sauter d'une étape à l'autre. Tout tient à l'écran à côté du cube, même sur téléphone : pas besoin de défiler, on garde le cube sous les yeux.
+Chaque étape tient sur un seul écran, à côté du cube : son **titre**, son **objectif** et trois boutons. Les 7 pastilles et « Précédent / Suivant » passent d'une étape à l'autre. Le bouton **Suivant reste gris tant que l'étape n'est pas réussie** sur le cube (pastille ✔). Un nouveau mélange ramène à l'étape 1.
 
-Pour chaque étape, l'application affiche :
-- une explication courte et le but visé ;
-- l'algorithme à appliquer, avec le mouvement en cours surligné ;
-- des contrôles **⏮ Précédent / ▶ Lecture / ⏸ Pause / ⏭ Suivant** ;
-- une vitesse d'animation réglable.
+| Bouton | Effet |
+|--------|-------|
+| 🧭 **Aide** | Surligne la couche à tourner et pose des **flèches** sur ses stickers (↻ / ↺ au centre de la face). On fait le mouvement soi-même, l'aide passe au suivant… jusqu'à la fin de l'étape. En cas d'erreur, la solution est recalculée depuis le nouvel état. |
+| ↶ **Revenir** | À tout instant, remet le cube **exactement comme au début de l'étape** (mêmes faces, même orientation), avec un fondu. Chaque étape garde son propre point de départ. |
+| ▶ **Démonstration** | Le cube fait l'étape tout seul, avec les flèches avant chaque mouvement. Puis une **barre de minuteur de 10 s** se vide et le cube revient au début de l'étape. Pendant ce temps, seul « Revenir » est actif (la vue reste orientable). Une démonstration **ne valide pas** l'étape. |
+
+Ces boutons s'appuient sur `js/solver.js`, qui résout chaque étape **depuis n'importe quel mélange** : recherche des coups les plus courts pour la croix, puis les règles de la méthode débutant. Testé sur 300 mélanges aléatoires : 300 réussites, moins de 25 ms par résolution complète.
 
 ### 3. Mode « Figures »
-Une bibliothèque de figures. Chaque figure part d'un cube résolu et se joue mouvement par mouvement :
+Une bibliothèque de figures. Chaque figure part d'un cube résolu et se joue mouvement par mouvement dans un lecteur (début, précédent, lecture/pause, suivant, fin) :
 
 | Figure | Algorithme | Difficulté |
 |--------|-----------|------------|
@@ -61,11 +72,14 @@ Une bibliothèque de figures. Chaque figure part d'un cube résolu et se joue mo
 | Superflip | `U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2` | ⭐⭐⭐ |
 
 > Tous ces algorithmes ont été vérifiés sur le modèle du cube (`js/cube-model.js`).
-> Les cas d'entraînement du mode Apprendre aussi : chaque cas est construit en appliquant l'**inverse** de sa formule à un cube résolu, ce qui garantit que la formule le résout.
 
-### 4. Outils communs
-- Bouton « Mélanger » sous le cube (20 mouvements aléatoires), accessible dans les deux modes.
-- `Ctrl + Z` annule le dernier mouvement fait à la main.
+### 4. Page « À propos »
+Le but du projet, son fonctionnement, la technique utilisée et la **version** (aussi affichée dans le pied de page).
+
+### 5. Interface
+- Thème **clair / sombre** (☀️ / 🌙), mémorisé d'une visite à l'autre.
+- **Menu hamburger** sur mobile.
+- Icône d'onglet, logo, et **aperçu de partage** (WhatsApp, Discord…) via Open Graph.
 
 ---
 
@@ -80,13 +94,15 @@ Une bibliothèque de figures. Chaque figure part d'un cube résolu et se joue mo
 | `F` / `F'` | Avant (Front) | horaire / antihoraire |
 | `B` / `B'` | Arrière (Back) | horaire / antihoraire |
 | `M`, `E`, `S` | Tranches du milieu | comme L, D, F |
+| `x`, `y`, `z` | Cube entier | comme R, U, F |
 | `X2` | N'importe laquelle | demi-tour (180°) |
 
 Le sens horaire se lit **en regardant la face en question**.
 
 ### Raccourcis clavier
-`R L U D F B M E S X Y Z` pour un quart de tour horaire, et **Maj** + lettre pour le sens antihoraire.
-`Espace` lance ou met en pause la lecture, `←` / `→` passent au mouvement précédent ou suivant, `Ctrl + Z` annule le dernier mouvement manuel.
+- `R L U D F B M E S X Y Z` : quart de tour horaire, **Maj** + lettre : antihoraire.
+- `Ctrl + Z` : annuler le dernier mouvement fait à la main.
+- Dans le lecteur des figures : `Espace` lecture / pause, `←` / `→` mouvement précédent / suivant.
 
 ---
 
@@ -94,23 +110,34 @@ Le sens horaire se lit **en regardant la face en question**.
 
 ```
 rubrikCube/
-├── index.html            # Page principale
+├── index.html            # Page principale (+ balises Open Graph pour le partage)
 ├── README.md
+├── LICENSE               # Licence MIT
+├── .gitignore
+├── patchNote.txt         # Notes de version
+├── assets/
+│   ├── icon.svg          # Icône d'onglet et logo
+│   ├── apple-touch-icon.png  # Icône sur l'écran d'accueil du téléphone
+│   └── og-image.png      # Aperçu lors d'un partage (WhatsApp, Discord…)
 ├── css/
-│   ├── style.css         # Mise en page, panneaux, boutons
-│   └── cube.css          # Rendu 3D du cube (CSS 3D)
+│   ├── style.css         # Mise en page, panneaux, boutons, thèmes
+│   └── cube.css          # Rendu 3D du cube, flèches, transitions
 ├── js/
-│   ├── main.js           # Point d'entrée, initialisation
-│   ├── cube-model.js     # État logique du cube (54 stickers), application des mouvements
-│   ├── cube-view.js      # Rendu DOM/CSS 3D et animations
-│   ├── controls.js       # Souris, tactile, clavier
-│   ├── notation.js       # Analyse des algorithmes ("R U R' U'" → liste de mouvements)
-│   ├── player.js         # Lecture pas à pas (play/pause/next/prev)
+│   ├── main.js           # Point d'entrée : cube, menus, thème, modes
+│   ├── version.js        # Numéro de version (affiché dans l'appli)
+│   ├── cube-model.js     # État logique du cube, mouvements, vérifications d'étapes
+│   ├── cube-view.js      # Rendu CSS 3D, animations, flèches, transitions
+│   ├── controls.js       # Souris, tactile (1 et 2 doigts), clavier
+│   ├── notation.js       # Notation ("R U R' U'" ↔ liste de mouvements)
+│   ├── solver.js         # Résolution de chaque étape depuis n'importe quel état
+│   ├── guide.js          # Bouton « Aide » : flèches, attend le bon mouvement
+│   ├── player.js         # Lecteur pas à pas (mode Figures)
 │   └── modes/
 │       ├── learn.js      # Mode Apprendre
-│       └── patterns.js   # Mode Figures
+│       ├── patterns.js   # Mode Figures
+│       └── about.js      # Page À propos
 └── data/
-    ├── steps.js          # Étapes de la méthode débutant (textes + algos)
+    ├── steps.js          # Les 7 étapes : titre, objectif, vérification sur le cube
     └── patterns.js       # Bibliothèque de figures
 ```
 
@@ -120,7 +147,7 @@ Le **modèle** (`cube-model.js`) est **séparé** de la **vue** (`cube-view.js`)
 - le modèle ne connaît que l'état du cube et les mouvements, en JS pur et testable ;
 - la vue lit le modèle et l'affiche.
 
-Ainsi, en V2, **seule la vue sera remplacée** par une version three.js. Le modèle, la notation, le player et les modes restent tels quels.
+Ainsi, en V2, **seule la vue sera remplacée** par une version three.js. Le modèle, la notation, le solveur et les modes restent tels quels.
 
 ---
 
@@ -132,29 +159,39 @@ Les navigateurs les bloquent quand `index.html` est ouvert directement (`file://
 - extension VS Code **Live Server** : clic droit sur `index.html` → *Open with Live Server* ;
 - ou, dans le dossier du projet : `python -m http.server 8000`, puis ouvrir <http://localhost:8000>.
 
-On peut ouvrir directement un mode avec `#learn` ou `#patterns` à la fin de l'adresse.
+On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la fin de l'adresse.
+
+**En ligne** : avec GitHub Pages (*Settings → Pages → Deploy from a branch → main / (root)*), le site est accessible à l'adresse <https://gt-steeve.github.io/rubrikCube/>. C'est aussi cette adresse qu'utilise l'aperçu de partage.
+
+---
+
+## 🏷️ Versions
+
+| Version | Contenu |
+|---------|---------|
+| **v0.00.2** | Une étape = un objectif + **Aide** (flèches sur le cube), **Démonstration** (avec minuteur, ne valide pas l'étape) et **Revenir** (retour exact au début de l'étape). Solveur de la méthode débutant. Étapes à débloquer dans l'ordre. Rotation libre de la vue, gestes à **deux doigts** (vue, pincement, torsion). Icône, logo, aperçu de partage Open Graph. Page **À propos**, version dans le pied de page. Licence MIT et `.gitignore`. |
+| **v0.00.1** | Fondation : cube 3D en CSS, mouvements à la souris et au doigt, mode Apprendre, mode Figures, thème clair / sombre, menu mobile. |
+
+Pour publier une nouvelle version : mettre à jour `js/version.js`, ce tableau et `patchNote.txt`.
 
 ---
 
 ## 🛣️ Feuille de route
 
 ### V1 : HTML / CSS / JS
-- [x] Modèle logique du cube + mouvements de base
-- [x] Rendu CSS 3D + rotation de la vue
-- [x] Animation des faces
-- [x] Parseur de notation
-- [x] Player pas à pas
-- [x] Mélange et annulation (Ctrl + Z)
-- [x] Zoom réglable
-- [x] Mode Figures (damier, fleur…)
-- [x] Mode Apprendre (7 étapes)
-- [x] Interface responsive (mobile)
-- [x] Tourner une face en la faisant glisser (souris et tactile)
+- [x] Modèle logique du cube + mouvements
+- [x] Rendu CSS 3D, rotation libre de la vue, zoom
+- [x] Gestes souris et tactile (1 et 2 doigts)
+- [x] Mode Apprendre : Aide, Démonstration, Revenir
+- [x] Solveur de la méthode débutant
+- [x] Mode Figures
+- [x] Interface responsive, thème clair / sombre
+- [x] Icône, logo, aperçu de partage
+- [x] Page À propos et version
 
 ### V2 : three.js
 - [ ] Remplacer `cube-view.js` par un rendu three.js (WebGL)
 - [ ] Éclairage, ombres, cubies arrondis
-- [ ] Caméra orbitale (OrbitControls)
 - [ ] Saisie d'un cube réel (couleurs) pour obtenir sa solution
 - [ ] Chronomètre et statistiques
 
@@ -171,4 +208,4 @@ On peut ouvrir directement un mode avec `#learn` ou `#patterns` à la fin de l'a
 
 ## 📄 Licence
 
-Projet personnel d'apprentissage.
+Projet personnel d'apprentissage, distribué sous licence [MIT](LICENSE) : libre de l'utiliser, le modifier et le partager, en gardant la mention de copyright.

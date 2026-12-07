@@ -58,31 +58,83 @@ function dragToMove(hit, dragX, dragY, view) {
   return moveFromTurn(AXES[idx], hit.pos[idx], angle);
 }
 
-/** Souris et tactile sur la scène. */
-export function setupPointer(element, view, onMove) {
-  let drag = null;
+// Au doigt, on attend un court instant avant de tourner une face : si un
+// deuxième doigt se pose entre-temps, c'est un geste à deux doigts.
+const TOUCH_DELAY = 90; // ms
+
+/** Angle ramené dans ]-π, π] */
+const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/**
+ * Souris et tactile sur la scène.
+ *   1 doigt / souris sur un sticker → tourne la face
+ *   1 doigt / souris sur le fond    → tourne la vue
+ *   2 doigts, n'importe où          → glisser : tourne la vue
+ *                                     pincer  : zoom (onZoom)
+ *                                     torsion : fait pivoter le cube à l'écran
+ */
+export function setupPointer(element, view, onMove, { onZoom, canTurn = () => true } = {}) {
+  const pointers = new Map(); // doigts posés : id → { x, y }
+  let drag = null; // geste à un doigt
+  let multi = null; // geste à deux doigts : { mid, dist, angle }
+
+  /** Milieu, écart et angle entre les deux premiers doigts. */
+  function twoFingers() {
+    const [a, b] = [...pointers.values()];
+    return {
+      mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+      dist: Math.hypot(b.x - a.x, b.y - a.y),
+      angle: Math.atan2(b.y - a.y, b.x - a.x),
+    };
+  }
 
   element.addEventListener('pointerdown', (e) => {
     if (e.button !== undefined && e.button !== 0) return;
-    if (drag) return; // un seul doigt à la fois
-    drag = {
-      id: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      lastX: e.clientX,
-      lastY: e.clientY,
-      hit: view.hitTest(e.target), // null → on tourne la vue
-      done: false,
-    };
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try {
       element.setPointerCapture(e.pointerId);
     } catch {
       // certains navigateurs refusent la capture : le geste marche quand même
     }
-    element.classList.add(drag.hit ? 'turning' : 'dragging');
+
+    if (pointers.size === 1) {
+      drag = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastX: e.clientX,
+        lastY: e.clientY,
+        time: performance.now(),
+        touch: e.pointerType === 'touch',
+        hit: canTurn() ? view.hitTest(e.target) : null, // null → on tourne la vue
+        done: false,
+      };
+      element.classList.add(drag.hit ? 'turning' : 'dragging');
+    } else if (pointers.size === 2) {
+      // Deuxième doigt : on abandonne le geste à un doigt (s'il n'a rien fait)
+      drag = null;
+      multi = twoFingers();
+      element.classList.remove('turning');
+      element.classList.add('dragging');
+    }
   });
 
   element.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    // --- Deux doigts : rotation de la vue, zoom, torsion
+    if (multi && pointers.size >= 2) {
+      const now = twoFingers();
+      view.rotateView((now.mid.x - multi.mid.x) * 0.5, (now.mid.y - multi.mid.y) * 0.5);
+      const twist = wrapAngle(now.angle - multi.angle);
+      if (Math.abs(twist) > 0.002) view.rotateViewZ((twist * 180) / Math.PI);
+      if (onZoom && multi.dist > 0) onZoom(now.dist / multi.dist);
+      multi = now;
+      return;
+    }
+
+    // --- Un doigt / souris
     if (!drag || e.pointerId !== drag.id) return;
 
     if (!drag.hit) {
@@ -96,15 +148,31 @@ export function setupPointer(element, view, onMove) {
     const dx = e.clientX - drag.startX;
     const dy = e.clientY - drag.startY;
     if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    if (drag.touch && performance.now() - drag.time < TOUCH_DELAY) return;
     drag.done = true; // un geste = un quart de tour
     const move = dragToMove(drag.hit, dx, dy, view);
     if (move) onMove(move);
   });
 
   const stop = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    drag = null;
-    element.classList.remove('dragging', 'turning');
+    if (!pointers.delete(e.pointerId)) return;
+    // Glissé très rapide à un doigt (levé avant le délai) : on tourne quand même la face
+    if (e.type === 'pointerup' && drag && drag.id === e.pointerId && drag.hit && !drag.done && pointers.size === 0) {
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      if (Math.hypot(dx, dy) >= DRAG_THRESHOLD) {
+        drag.done = true;
+        const move = dragToMove(drag.hit, dx, dy, view);
+        if (move) onMove(move);
+      }
+    }
+    if (pointers.size < 2) multi = null;
+    // Après un geste à deux doigts, le doigt restant ne fait plus rien
+    if (drag && drag.id === e.pointerId) drag = null;
+    if (pointers.size === 0) {
+      drag = null;
+      element.classList.remove('dragging', 'turning');
+    }
   };
   element.addEventListener('pointerup', stop);
   element.addEventListener('pointercancel', stop);

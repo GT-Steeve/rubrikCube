@@ -5,6 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>rubrikCube · Apprendre le Rubik's Cube en 3D</title>
   <meta name="description" content="Apprendre à résoudre un Rubik's Cube et réaliser des figures, étape par étape, sur un cube virtuel en 3D.">
+
+  <!-- Icônes : onglet du navigateur et écran d'accueil du téléphone -->
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0f1117">
+
+  <!-- Aperçu lors d'un partage (WhatsApp, Messenger, Discord, X...) : Open Graph.
+       L'image doit être une adresse COMPLÈTE : celle du site sur GitHub Pages. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rubrikCube">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="rubrikCube · Apprendre le Rubik's Cube en 3D">
+  <meta property="og:description" content="Apprends à résoudre le Rubik's Cube en 3D, étape par étape : aide avec flèches, démonstrations et figures.">
+  <meta property="og:url" content="https://gt-steeve.github.io/rubrikCube/">
+  <meta property="og:image" content="https://gt-steeve.github.io/rubrikCube/assets/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Un Rubik's Cube et le titre rubrikCube">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- Thème appliqué avant l'affichage pour éviter un flash de la mauvaise couleur -->
   <script>
     (function () {
@@ -21,7 +41,7 @@
 </head>
 <body>
   <header class="topbar">
-    <h1 class="logo"><span aria-hidden="true">🧊</span> rubrikCube</h1>
+    <h1 class="logo"><img src="assets/icon.svg" alt="" width="30" height="30"> rubrikCube</h1>
 
     <!-- Visible uniquement sur mobile -->
     <button type="button" class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
@@ -31,7 +51,8 @@
     <div class="menu" id="menu">
       <nav class="tabs" role="tablist" aria-label="Modes">
         <button type="button" class="tab" role="tab" data-mode="learn">📘 Apprendre</button>
-        <button type="button" class="tab" role="tab" data-mode="patterns">🌸 Figures</button>      </nav>
+        <button type="button" class="tab" role="tab" data-mode="patterns">🌸 Figures</button>
+        <button type="button" class="tab" role="tab" data-mode="about">ℹ️ À propos</button>      </nav>
       <div class="theme-switch" role="group" aria-label="Thème">
         <button type="button" class="theme-btn" data-theme-choice="light" aria-label="Thème clair" title="Thème clair">☀️</button>
         <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Thème sombre" title="Thème sombre">🌙</button>
@@ -49,10 +70,7 @@
         <div class="scene" id="scene" aria-label="Rubik's Cube en 3D"></div>
         <div class="stage-tools">
           <div class="sliders">
-            <label class="slider">Zoom
-              <input type="range" id="zoom" min="60" max="240" step="5" value="150">
-              <output id="zoom-value" for="zoom">150 %</output>
-            </label>
+            <label class="slider">Zoom <input type="range" id="zoom" min="60" max="240" step="5" value="150"></label>
             <label class="slider">Vitesse <input type="range" id="speed" min="1" max="5" value="3"></label>
           </div>
         </div>
@@ -76,6 +94,14 @@
 
     <aside class="panel" id="panel" aria-live="polite"></aside>
   </main>
+
+  <footer class="site-footer">
+    <span>rubrikCube <span class="version-badge" id="app-version"></span></span>
+    <span aria-hidden="true">·</span>
+    <span>Licence MIT</span>
+    <span aria-hidden="true">·</span>
+    <a id="repo-link" href="https://github.com/GT-Steeve/rubrikCube" target="_blank" rel="noopener">GitHub</a>
+  </footer>
 
   <div class="toast" id="toast" role="status"></div>
 

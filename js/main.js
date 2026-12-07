@@ -9,6 +9,9 @@ import { invertMove, formatMove, randomScramble } from './notation.js';
 import { setupPointer, setupKeyboard } from './controls.js';
 import { mountLearn } from './modes/learn.js';
 import { mountPatterns } from './modes/patterns.js';
+import { Guide } from './guide.js';
+import { mountAbout } from './modes/about.js';
+import { VERSION, REPO_URL } from './version.js';
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -22,6 +25,7 @@ const player = new Player(view);
 
 let toastTimer = null;
 let scrambling = false;
+const scrambleListeners = new Set();
 
 const app = {
   model,
@@ -29,13 +33,25 @@ const app = {
   player,
   history: [],
 
+  /** Vrai pendant une démonstration : on peut tourner la vue, pas les faces. */
+  locked: false,
+
+  setLocked(value) {
+    app.locked = value;
+    document.body.classList.toggle('demo-lock', value);
+    $('#btn-scramble').disabled = value || scrambling;
+    $('#btn-view').disabled = value;
+  },
+
   /** Mouvement manuel (glisser, clavier) : enregistré pour pouvoir l'annuler (Ctrl+Z). */
   move(move) {
+    if (app.locked) return Promise.resolve();
     app.history.push(move);
     return view.turn(move);
   },
 
   undo() {
+    if (app.locked) return Promise.resolve();
     const last = app.history.pop();
     if (!last) return Promise.resolve();
     return view.turn(invertMove(last));
@@ -46,13 +62,17 @@ const app = {
   },
 
   async reset() {
+    app.guide.stop();
     player.restartIndex();
     app.clearHistory();
     await view.reset();
   },
 
-  /** Met le cube en désordre (20 mouvements aléatoires, animés rapidement). */
-  async scramble() {
+  /**
+   * Met le cube en désordre (20 mouvements aléatoires).
+   * @param {{instant?: boolean}} options  instant : sans animation (au démarrage)
+   */
+  async scramble({ instant = false } = {}) {
     if (scrambling) return;
     scrambling = true;
     $('#btn-scramble').disabled = true;
@@ -60,11 +80,19 @@ const app = {
       const moves = randomScramble(20);
       player.clear();
       await app.reset();
-      for (const m of moves) await view.turn(m, 60);
+      if (instant) await view.applyInstant(moves);
+      else for (const m of moves) await view.turn(m, 60);
+      for (const cb of scrambleListeners) cb();
     } finally {
       scrambling = false;
       $('#btn-scramble').disabled = false;
     }
+  },
+
+  /** Prévient quand un nouveau mélange est terminé (le guide revient à l'étape 1). */
+  onScramble(callback) {
+    scrambleListeners.add(callback);
+    return () => scrambleListeners.delete(callback);
   },
 
   /**
@@ -72,6 +100,7 @@ const app = {
    * @param {object} options  reset : repartir d'un cube résolu ; setup : mouvements appliqués avant
    */
   async loadAlgorithm(moves, title, { reset = false, setup = null } = {}) {
+    app.guide.stop();
     player.load(moves, title);
     if (reset || setup) {
       app.clearHistory();
@@ -88,6 +117,8 @@ const app = {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
   },
 };
+
+app.guide = new Guide(app);
 
 // --------------------------------------------------------- État du cube
 
@@ -154,17 +185,30 @@ speedInput.addEventListener('input', applySpeed);
 applySpeed();
 
 const zoomInput = $('#zoom');
+let zoomValue = Number(zoomInput.value); // en %, sans arrondi (pour le pincement)
 const applyZoom = () => {
-  view.setZoom(Number(zoomInput.value) / 100);
-  $('#zoom-value').textContent = `${zoomInput.value} %`;
+  zoomValue = Number(zoomInput.value);
+  view.setZoom(zoomValue / 100);
 };
 zoomInput.addEventListener('input', applyZoom);
 applyZoom();
 
+/** Pincement à deux doigts : multiplie le zoom et déplace la barre. */
+function pinchZoom(ratio) {
+  const min = Number(zoomInput.min);
+  const max = Number(zoomInput.max);
+  zoomValue = Math.max(min, Math.min(max, zoomValue * ratio));
+  zoomInput.value = String(zoomValue);
+  view.setZoom(zoomValue / 100);
+}
+
 $('#btn-scramble').addEventListener('click', () => app.scramble());
 $('#btn-view').addEventListener('click', () => view.resetView());
 
-setupPointer($('#scene'), view, (m) => app.move(m));
+setupPointer($('#scene'), view, (m) => app.move(m), {
+  onZoom: pinchZoom,
+  canTurn: () => !app.locked, // pendant une démonstration, glisser un sticker tourne la vue
+});
 setupKeyboard({
   onMove: (m) => app.move(m),
   onToggle: () => player.loaded && player.toggle(),
@@ -175,12 +219,17 @@ setupKeyboard({
 
 // ------------------------------------------------------------------ Modes
 
-const MODES = { learn: mountLearn, patterns: mountPatterns };
+const MODES = { learn: mountLearn, patterns: mountPatterns, about: mountAbout };
+
+// Version affichée dans le pied de page
+$('#app-version').textContent = VERSION;
+$('#repo-link').href = REPO_URL;
 let unmount = null;
 
 function setMode(name) {
   if (!MODES[name]) name = 'learn';
   if (unmount) unmount();
+  app.guide.stop();
   player.clear();
   document.querySelectorAll('.tab').forEach((tab) => {
     const active = tab.dataset.mode === name;
@@ -258,4 +307,6 @@ themeButtons.forEach((btn) => {
 
 renderThemeButtons();
 
+// Au démarrage, le cube est mélangé : prêt à être résolu
+app.scramble({ instant: true });
 setMode(location.hash.slice(1));

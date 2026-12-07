@@ -84,6 +84,11 @@ export class CubeModel {
     return copy;
   }
 
+  /** Reprend l'état d'un autre modèle (par exemple une sauvegarde faite avec clone()). */
+  copyFrom(other) {
+    this.cubies = other.clone().cubies;
+  }
+
   /**
    * Applique un quart (ou demi) tour.
    * @param {{axis: 'x'|'y'|'z', layers: number[], angle: number}} turn

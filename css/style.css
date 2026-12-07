@@ -44,6 +44,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   min-height: 100%;
@@ -91,7 +93,15 @@ kbd {
   z-index: 10;
 }
 
-.logo { font-size: 1.35rem; letter-spacing: 0.3px; }
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.35rem;
+  letter-spacing: 0.3px;
+}
+
+.logo img { flex: none; }
 
 .menu {
   display: flex;
@@ -295,15 +305,6 @@ kbd {
 
 .slider input { width: 100px; accent-color: var(--accent); }
 
-/* Valeur du zoom affichée à côté de la barre */
-.slider output {
-  min-width: 3.6em;
-  color: var(--text);
-  font-size: 0.8rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
 /* -------------------------------------------------------------- Boutons */
 
 .btn {
@@ -416,6 +417,8 @@ kbd {
 .step-dot:hover { border-color: var(--accent); }
 .step-dot.done { background: var(--ok); border-color: var(--ok); color: #fff; }
 .step-dot.active { box-shadow: 0 0 0 3px var(--accent); border-color: var(--accent); }
+.step-dot.locked { opacity: 0.45; cursor: not-allowed; }
+.step-dot.locked:hover { border-color: var(--line); }
 
 .learn-page {
   border-top: 1px solid var(--line);
@@ -441,20 +444,17 @@ kbd {
 
 .step-num.big { width: 32px; height: 32px; font-size: 0.95rem; background: var(--accent); color: #fff; }
 
-/* Hauteur stable : les boutons de pagination ne sautent pas d'une page à l'autre */
-.page-body { min-height: 190px; }
-
-.explain { font-size: 1rem; }
-.case-label { margin-bottom: 6px; }
-
-.hold, .goal, .tip {
+.goal, .tip {
   padding: 8px 12px;
   border-radius: 10px;
   background: var(--bg-2);
 }
 
-.goal { border-left: 3px solid var(--accent); }
+.goal { border-left: 3px solid var(--accent); margin-bottom: 12px; }
 .tip { border-left: 3px solid var(--warn); }
+
+/* Aide | Revenir | Démonstration : trois boutons de même largeur, Revenir au milieu */
+.learn-page .step-tools .btn { flex: 1 1 0; white-space: nowrap; }
 
 /* État de l'étape sur le cube affiché */
 .live {
@@ -480,6 +480,67 @@ kbd {
 }
 
 .pager-label { text-align: center; }
+
+/* « Suivant » grisé tant que l'étape n'est pas réussie */
+.pager .btn.primary:disabled {
+  background: var(--card-2);
+  border-color: var(--line);
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Boutons de l'étape : Guide / Résoudre / Revenir */
+.step-tools {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+/* Barre du guide (remplace les boutons pendant le guide) */
+.guide-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--accent);
+}
+
+.guide-info { display: grid; gap: 2px; min-width: 0; flex: 1; }
+
+/* Minuteur après une démonstration : une barre qui se vide */
+.timer {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--card-2);
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+@keyframes timer-empty {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Pendant une démonstration : onglets et menu inactifs (seul « Revenir » reste) */
+body.demo-lock .tab {
+  pointer-events: none;
+  opacity: 0.45;
+}
+.guide-text { font-size: 0.9rem; }
+.guide-move { margin-right: 4px; }
 
 .cases, .pattern-list { display: grid; gap: 10px; }
 
@@ -509,6 +570,37 @@ kbd {
 .pattern-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .stars { color: var(--warn); letter-spacing: 2px; }
 .pattern-list + .tip { margin-top: 14px; }
+
+/* ------------------------------------------------------- À propos */
+
+.about h4 { margin: 16px 0 6px; }
+.about h4:first-child { margin-top: 0; }
+.about ul { margin: 0 0 0.7em; padding-left: 1.2em; }
+.about li { margin-bottom: 6px; }
+.about a, .site-footer a { color: var(--accent); }
+
+.version-badge {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 600 0.8em ui-monospace, Consolas, monospace;
+}
+
+/* ---------------------------------------------------- Pied de page */
+
+.site-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 16px 22px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
 
 /* ------------------------------------------------- Avertissement file:// */
 
@@ -603,14 +695,8 @@ kbd {
   .page-step { margin-bottom: 6px; }
   .page-step h3 { font-size: 1rem; }
   .step-num.big { width: 28px; height: 28px; font-size: 0.85rem; }
-  .page-body { min-height: 120px; }
+  .goal { margin-bottom: 8px; font-size: 0.9rem; }
+  .step-tools, .guide-bar { margin-bottom: 8px; }
+  .learn-page .step-tools .btn { padding: 7px 4px; font-size: 0.8rem; }
   .pager { margin-top: 8px; padding-top: 8px; }
-
-  /* Carte de cas compacte (le numéro du cas est déjà dans la pagination) */
-  .learn-page .case-label { display: none; }
-  .learn-page .case-card { padding: 10px 12px; }
-  .learn-page .case-card h5 { font-size: 0.95rem; }
-  .learn-page .case-card p { font-size: 0.85rem; margin-bottom: 0.5em; }
-  .learn-page .alg { margin-bottom: 8px; padding: 5px 8px; }
-  .learn-page .case-actions .btn { padding: 6px 10px; font-size: 0.85rem; }
 }
