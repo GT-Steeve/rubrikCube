@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rubrikCube · Apprendre le Rubik's Cube en 3D</title>
+  <meta name="description" content="Apprendre à résoudre un Rubik's Cube et réaliser des figures, étape par étape, sur un cube virtuel en 3D.">
+  <!-- Thème appliqué avant l'affichage pour éviter un flash de la mauvaise couleur -->
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/cube.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="logo"><span aria-hidden="true">🧊</span> rubrikCube</h1>
+
+    <!-- Visible uniquement sur mobile -->
+    <button type="button" class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
+
+    <div class="menu" id="menu">
+      <nav class="tabs" role="tablist" aria-label="Modes">
+        <button type="button" class="tab" role="tab" data-mode="learn">📘 Apprendre</button>
+        <button type="button" class="tab" role="tab" data-mode="patterns">🌸 Figures</button>      </nav>
+      <div class="theme-switch" role="group" aria-label="Thème">
+        <button type="button" class="theme-btn" data-theme-choice="light" aria-label="Thème clair" title="Thème clair">☀️</button>
+        <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Thème sombre" title="Thème sombre">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col" aria-label="Cube virtuel">
+      <div class="stage-card">
+        <div class="stage-top">
+          <button type="button" class="btn small" id="btn-view" title="Remettre le cube dans sa position de départ">🎯 Recentrer</button>
+          <button type="button" class="btn small" id="btn-scramble">🔀 Mélanger</button>
+        </div>
+        <div class="scene" id="scene" aria-label="Rubik's Cube en 3D"></div>
+        <div class="stage-tools">
+          <div class="sliders">
+            <label class="slider">Zoom
+              <input type="range" id="zoom" min="60" max="240" step="5" value="150">
+              <output id="zoom-value" for="zoom">150 %</output>
+            </label>
+            <label class="slider">Vitesse <input type="range" id="speed" min="1" max="5" value="3"></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="player" id="player">
+        <div class="player-head">
+          <strong id="player-title">Lecture pas à pas</strong>
+          <span class="muted small" id="player-count"></span>
+        </div>
+        <div class="player-moves" id="player-moves"></div>
+        <div class="player-controls">
+          <button type="button" class="btn" data-act="rewind" title="Revenir au début">⏮ Début</button>
+          <button type="button" class="btn" data-act="prev" title="Mouvement précédent (←)">← Préc.</button>
+          <button type="button" class="btn primary" data-act="toggle" title="Lecture / pause (Espace)">▶ Lecture</button>
+          <button type="button" class="btn" data-act="next" title="Mouvement suivant (→)">Suiv. →</button>
+          <button type="button" class="btn" data-act="finish" title="Aller à la fin">Fin ⏭</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Les modules JS sont bloqués en file:// : on prévient au lieu d'afficher une page vide. -->
+  <script>
+    if (location.protocol === 'file:') {
+      document.body.insertAdjacentHTML('afterbegin',
+        '<div class="file-warning">⚠️ Le cube ne peut pas s\'afficher quand la page est ouverte par double-clic (file://). ' +
+        'Lance un serveur local : dans VS Code, clic droit sur index.html → <b>Open with Live Server</b>, ' +
+        'ou dans un terminal : <code>python -m http.server 8000</code> puis ouvre <b>http://localhost:8000</b>.</div>');
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

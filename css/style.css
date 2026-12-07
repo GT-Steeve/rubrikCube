@@ -1,0 +1,616 @@
+/* ==========================================================================
+   style.css — Mise en page, panneaux, boutons
+   ========================================================================== */
+
+:root {
+  --bg: #0f1117;
+  --bg-2: #171a23;
+  --card: #1d212c;
+  --card-2: #252a37;
+  --line: #2f3544;
+  --text: #e8eaf0;
+  --muted: #9aa1b2;
+  --accent: #4f8cff;
+  --accent-2: #7aa8ff;
+  --ok: #2fbf71;
+  --warn: #f0b429;
+  --danger: #ff6b6b;
+  --glow: #1f2840;
+  --topbar-bg: rgba(15, 17, 23, 0.85);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --radius: 14px;
+  color-scheme: dark;
+}
+
+/* Thème clair */
+[data-theme="light"] {
+  --bg: #f3f5fa;
+  --bg-2: #eaedf4;
+  --card: #ffffff;
+  --card-2: #f0f2f7;
+  --line: #d8dde8;
+  --text: #1b1f2a;
+  --muted: #5d6577;
+  --accent: #2f6fe4;
+  --accent-2: #4f8cff;
+  --ok: #1f9d55;
+  --warn: #b7791f;
+  --danger: #d64545;
+  --glow: #dfe7fb;
+  --topbar-bg: rgba(255, 255, 255, 0.85);
+  --shadow: 0 12px 32px rgba(30, 40, 70, 0.18);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: radial-gradient(1200px 600px at 20% -10%, var(--glow) 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  overflow-x: hidden; /* le cube zoomé peut dépasser sans créer de barre de défilement */
+  color: var(--text);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+h1, h2, h3, h4, h5 { margin: 0; line-height: 1.25; }
+p { margin: 0 0 0.7em; }
+code, kbd { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+
+kbd {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--card-2);
+  font-size: 0.85em;
+}
+
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+
+/* ----------------------------------------------------------- En-tête */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo { font-size: 1.35rem; letter-spacing: 0.3px; }
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Choix du thème : deux icônes, l'active est surlignée */
+.theme-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.theme-btn {
+  width: 36px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.theme-btn:hover { opacity: 1; }
+.theme-btn[aria-pressed="true"] { background: var(--accent); opacity: 1; }
+
+/* Bouton hamburger : caché sur grand écran */
+.burger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-2);
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.burger span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text);
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+/* Croix quand le menu est ouvert */
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+@media (max-width: 700px) {
+  .topbar { flex-wrap: nowrap; }
+  .burger { display: flex; }
+
+  .menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 14px;
+    min-width: 220px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .menu.open { display: flex; }
+
+  .menu .tabs {
+    flex-direction: column;
+    border-radius: 12px;
+  }
+
+  .menu .tab {
+    text-align: left;
+    border-radius: 9px;
+    padding: 10px 14px;
+  }
+
+  .menu .theme-switch {
+    border-radius: 12px;
+  }
+
+  .menu .theme-btn {
+    flex: 1;
+    height: 40px;
+    border-radius: 9px;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--accent); color: #fff; }
+
+/* ---------------------------------------------------------- Mise en page */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr);
+  gap: 20px;
+  padding: 20px 24px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.player,
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+/* Zone du cube : sans cadre, le cube flotte librement au centre.
+   Le bouton et les curseurs sont superposés pour ne pas décaler le cube. */
+.stage-card {
+  position: relative;
+}
+
+.stage-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between; /* Recentrer à gauche, Mélanger à droite */
+  pointer-events: none; /* entre les deux boutons, on peut toujours glisser */
+}
+
+.stage-top .btn { pointer-events: auto; }
+
+.stage-tools {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  pointer-events: none; /* le fond reste « glissable » pour tourner la vue */
+}
+
+.sliders {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.slider input { width: 100px; accent-color: var(--accent); }
+
+/* Valeur du zoom affichée à côté de la barre */
+.slider output {
+  min-width: 3.6em;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------------------------------------- Boutons */
+
+.btn {
+  border: 1px solid var(--line);
+  background: var(--card-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-2); }
+.btn.small { font-size: 0.8rem; padding: 5px 10px; }
+
+
+/* -------------------------------------------------------------- Lecteur */
+
+.player { padding: 12px 14px; }
+
+.player-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.player-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.token {
+  font: 600 0.95rem ui-monospace, Consolas, monospace;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--card-2);
+  border: 1px solid var(--line);
+}
+
+.token.done { opacity: 0.4; }
+.token.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.25);
+}
+
+.player-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+.player-controls .btn { flex: 1 1 auto; }
+
+/* Le lecteur n'apparaît que lorsqu'un cas ou une figure est chargé */
+.player.empty { display: none; }
+
+/* -------------------------------------------------------------- Panneau */
+
+.panel {
+  padding: 18px 20px;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  position: sticky;
+  top: 86px;
+  align-self: start;
+}
+
+.panel-head { margin-bottom: 14px; }
+.panel-head h2 { font-size: 1.3rem; margin-bottom: 6px; }
+.panel h4 { margin: 18px 0 8px; font-size: 1rem; }
+
+/* --- Apprendre : guide en pages (aucun défilement nécessaire) --- */
+
+.learn-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.learn-head h2 { font-size: 1.15rem; }
+
+/* Pastilles 1 à 7 */
+.stepper { display: flex; gap: 6px; }
+
+.step-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.step-dot:hover { border-color: var(--accent); }
+.step-dot.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+.step-dot.active { box-shadow: 0 0 0 3px var(--accent); border-color: var(--accent); }
+
+.learn-page {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.page-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.page-step h3 { font-size: 1.1rem; flex: 1; }
+
+.step-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.step-num.big { width: 32px; height: 32px; font-size: 0.95rem; background: var(--accent); color: #fff; }
+
+/* Hauteur stable : les boutons de pagination ne sautent pas d'une page à l'autre */
+.page-body { min-height: 190px; }
+
+.explain { font-size: 1rem; }
+.case-label { margin-bottom: 6px; }
+
+.hold, .goal, .tip {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-2);
+}
+
+.goal { border-left: 3px solid var(--accent); }
+.tip { border-left: 3px solid var(--warn); }
+
+/* État de l'étape sur le cube affiché */
+.live {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--warn);
+  background: var(--bg-2);
+}
+
+.live.ok { color: var(--ok); }
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.pager-label { text-align: center; }
+
+.cases, .pattern-list { display: grid; gap: 10px; }
+
+.case-card {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.case-card h5 { font-size: 1rem; margin-bottom: 4px; }
+.case-card p { color: var(--muted); font-size: 0.9rem; }
+
+.alg {
+  display: block;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: var(--card-2);
+  font-size: 0.95rem;
+  word-spacing: 3px;
+  overflow-wrap: anywhere;
+}
+
+.case-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.pattern-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.stars { color: var(--warn); letter-spacing: 2px; }
+.pattern-list + .tip { margin-top: 14px; }
+
+/* ------------------------------------------------- Avertissement file:// */
+
+.file-warning {
+  margin: 16px 24px 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: rgba(255, 107, 107, 0.15);
+  border: 1px solid var(--danger);
+  color: var(--text);
+}
+
+/* -------------------------------------------------------------- Toast */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 20px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ok);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 20;
+}
+
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------------------------------------------------- Responsive */
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .panel { position: static; max-height: none; min-width: 0; padding: 16px; }
+  .topbar { padding: 12px 14px; }
+}
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast, .btn { transition: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile : tout tient dans la hauteur de l'écran (cube + lecteur + guide),
+   pour ne jamais devoir faire défiler et quitter le cube des yeux.
+   --------------------------------------------------------------------------- */
+@media (max-width: 700px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: calc(100dvh - 67px); /* hauteur de l'écran moins l'en-tête */
+    padding: 6px 12px 8px;
+  }
+
+  .stage-col { flex: 1; gap: 6px; }
+
+  .stage-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Les curseurs passent sous le cube au lieu de le recouvrir */
+  .stage-tools {
+    position: static;
+    margin-top: 4px;
+  }
+
+  .slider input { width: 90px; }
+
+  /* Lecteur compact : boutons sur une seule ligne */
+  .player { padding: 8px 12px; }
+  .player-head { margin-bottom: 4px; }
+  #player-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #player-count { white-space: nowrap; }
+  .player-moves { margin-bottom: 8px; }
+  .player-controls { flex-wrap: nowrap; gap: 4px; }
+  .player-controls .btn { flex: 1 1 0; padding: 7px 2px; font-size: 0.78rem; white-space: nowrap; }
+
+  /* Guide compact */
+  .panel { padding: 10px 12px; }
+  .learn-head { margin-bottom: 8px; justify-content: center; }
+  .learn-head h2 { display: none; }
+  .step-dot { width: 28px; height: 28px; }
+  .learn-page { padding-top: 8px; }
+  .page-step { margin-bottom: 6px; }
+  .page-step h3 { font-size: 1rem; }
+  .step-num.big { width: 28px; height: 28px; font-size: 0.85rem; }
+  .page-body { min-height: 120px; }
+  .pager { margin-top: 8px; padding-top: 8px; }
+
+  /* Carte de cas compacte (le numéro du cas est déjà dans la pagination) */
+  .learn-page .case-label { display: none; }
+  .learn-page .case-card { padding: 10px 12px; }
+  .learn-page .case-card h5 { font-size: 0.95rem; }
+  .learn-page .case-card p { font-size: 0.85rem; margin-bottom: 0.5em; }
+  .learn-page .alg { margin-bottom: 8px; padding: 5px 8px; }
+  .learn-page .case-actions .btn { padding: 6px 10px; font-size: 0.85rem; }
+}

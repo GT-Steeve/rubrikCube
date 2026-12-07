@@ -1,0 +1,113 @@
+/* ==========================================================================
+   cube.css — Rendu 3D du Rubik's Cube en CSS (V1)
+   Repère CSS : x → droite, y → bas, z → vers l'écran (vers toi).
+   ========================================================================== */
+
+:root {
+  --s: 58px; /* taille d'un cubie */
+
+  --c-U: #f5f5f5; /* blanc  */
+  --c-D: #ffd400; /* jaune  */
+  --c-F: #18a64a; /* vert   */
+  --c-B: #1d5fd1; /* bleu   */
+  --c-R: #d7262e; /* rouge  */
+  --c-L: #ff7a12; /* orange */
+  --plastic: #14161c;
+}
+
+.scene {
+  position: relative;
+  height: calc(var(--s) * 8.4);
+  display: grid;
+  place-items: center;
+  perspective: calc(var(--s) * 16);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.scene.dragging {
+  cursor: grabbing;
+}
+
+/* Survol d'un sticker : on peut tourner la face */
+.scene .sticker:not([data-c=""]) {
+  cursor: pointer;
+}
+
+.scene.turning,
+.scene.turning .sticker {
+  cursor: grabbing;
+}
+
+.cube {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.cubie {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  transform-style: preserve-3d;
+  /* --rot : rotation de la couche pendant l'animation (vide sinon) */
+  transform:
+    var(--rot, rotateX(0deg))
+    translate3d(
+      calc(var(--x) * var(--s)),
+      calc(var(--y) * var(--s) * -1),
+      calc(var(--z) * var(--s))
+    );
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  background: var(--plastic);
+  border-radius: 8%;
+  backface-visibility: hidden;
+}
+
+.face-pz { transform: translateZ(calc(var(--s) / 2)); }
+.face-nz { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.face-px { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.face-nx { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.face-py { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.face-ny { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+
+.sticker {
+  position: absolute;
+  inset: 6%;
+  border-radius: 14%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15), inset 0 -4px 8px rgba(0, 0, 0, 0.12);
+}
+
+.sticker[data-c=""] { display: none; }
+.sticker[data-c="U"] { background: var(--c-U); }
+.sticker[data-c="D"] { background: var(--c-D); }
+.sticker[data-c="F"] { background: var(--c-F); }
+.sticker[data-c="B"] { background: var(--c-B); }
+.sticker[data-c="R"] { background: var(--c-R); }
+.sticker[data-c="L"] { background: var(--c-L); }
+
+@media (max-width: 900px) {
+  :root { --s: 46px; }
+}
+
+/* Mobile : la scène prend toute la hauteur restante de l'écran (voir style.css) */
+@media (max-width: 700px) {
+  .scene {
+    flex: 1;
+    height: auto;
+    min-height: 190px;
+  }
+}
+
+@media (max-width: 420px) {
+  :root { --s: 38px; }
+}
