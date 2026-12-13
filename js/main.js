@@ -11,6 +11,7 @@ import { mountLearn } from './modes/learn.js';
 import { mountPatterns } from './modes/patterns.js';
 import { Guide } from './guide.js';
 import { mountAbout } from './modes/about.js';
+import { mountScan } from './modes/scan.js';
 import { VERSION, REPO_URL } from './version.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -107,6 +108,11 @@ const app = {
       await view.reset();
     }
     if (setup && setup.length) await view.applyInstant(setup);
+  },
+
+  /** Change d'onglet (le mode Scanner envoie vers Apprendre pour résoudre). */
+  setMode(name) {
+    setMode(name);
   },
 
   toast(message) {
@@ -219,7 +225,7 @@ setupKeyboard({
 
 // ------------------------------------------------------------------ Modes
 
-const MODES = { learn: mountLearn, patterns: mountPatterns, about: mountAbout };
+const MODES = { learn: mountLearn, patterns: mountPatterns, scan: mountScan, about: mountAbout };
 
 // Version affichée dans le pied de page
 $('#app-version').textContent = VERSION;

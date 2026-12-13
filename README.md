@@ -5,7 +5,7 @@
 <h1 align="center">rubrikCube</h1>
 
 <p align="center">
-  <strong>Version v0.00.3</strong> · HTML / CSS / JS · Licence MIT
+  <strong>Version v0.00.4</strong> · HTML / CSS / JS · Licence MIT
 </p>
 
 Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
@@ -82,10 +82,22 @@ Un badge indique en direct si la figure est sur le cube (« ✔ Réalisée » / 
 
 > Tous ces algorithmes ont été vérifiés sur le modèle du cube (`js/cube-model.js`).
 
-### 4. Page « À propos »
+### 4. Mode « Scanner »
+Résoudre **son vrai cube** à partir de photos :
+1. **« Ton Rubik's Cube ressemble-t-il à ceci ? »** : un patron où seuls les **centres** sont colorés, aux couleurs habituelles (centres opposés : blanc ↔ jaune, bleu ↔ vert, rouge ↔ orange).
+   - **Oui** → **2 photos en vue isométrique** (un coin vers l'objectif, 3 faces par photo) : blanc en haut / vert à gauche / rouge à droite, puis jaune en haut / orange à gauche / bleu à droite.
+   - **Non** → 6 photos, une par face.
+2. **📷 Prendre une photo** : la caméra affiche une **silhouette du cube** (hexagone isométrique, ou carré pour une face) avec la couleur attendue de chaque face ; on aligne son cube dessus. On peut aussi 🖼️ **importer** une photo. La silhouette a la forme d'un vrai cube vu au téléphone (en perspective, un peu au-dessus). Après la photo, la grille **se cale toute seule** sur le cube (les ronds sur les cases, les lignes sur le plastique noir). Si besoin, on corrige avec 7 poignées : le coin proche et les 6 coins du contour (ou un carré pour une face).
+3. Les couleurs lues s'affichent sur le **patron** : on corrige une case d'un toucher (on peut aussi tout saisir à la main).
+4. L'état est **vérifié** (9 cases par couleur, pièces existantes, coins tournés, arêtes retournées, parité), puis chargé sur le cube 3D.
+5. On le résout avec les outils existants : **étape par étape** dans le mode Apprendre (Aide, Démonstration), ou **toute la solution** dans le lecteur pas à pas.
+
+La caméra demande une page en `https://` (GitHub Pages) ou `http://localhost`.
+
+### 5. Page « À propos »
 Le but du projet, son fonctionnement, la technique utilisée et la **version** (aussi affichée dans le pied de page). Le cube n'y est pas affiché : le texte prend toute la largeur.
 
-### 5. Interface
+### 6. Interface
 - Thème **clair / sombre** (☀️ / 🌙), mémorisé d'une visite à l'autre.
 - **Menu hamburger** sur mobile.
 - Icône d'onglet, logo, et **aperçu de partage** (WhatsApp, Discord…) via Open Graph.
@@ -139,10 +151,12 @@ rubrikCube/
 │   ├── notation.js       # Notation ("R U R' U'" ↔ liste de mouvements)
 │   ├── solver.js         # Résolution de chaque étape depuis n'importe quel état
 │   ├── guide.js          # Bouton « Aide » : flèches, attend le bon mouvement (étapes et figures)
-│   ├── player.js         # Lecteur pas à pas (plus utilisé par les modes depuis v0.00.3)
+│   ├── player.js         # Lecteur pas à pas (solution complète du mode Scanner)
+│   ├── scan.js           # Scanner : lecture des photos, couleurs, vérification de l'état
 │   └── modes/
 │       ├── learn.js      # Mode Apprendre
 │       ├── patterns.js   # Mode Figures
+│       ├── scan.js       # Mode Scanner (photos → cube 3D → résolution)
 │       └── about.js      # Page À propos
 └── data/
     ├── steps.js          # Les 7 étapes : titre, objectif, vérification sur le cube
@@ -177,6 +191,7 @@ On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la
 
 | Version | Contenu |
 |---------|---------|
+| **v0.00.4** | Nouvel onglet **Scanner** : on photographie un vrai cube pour le résoudre. Si les centres sont dans la disposition habituelle (blanc/jaune, bleu/vert, rouge/orange), **2 photos isométriques** suffisent, sinon une photo par face. Caméra mobile avec **silhouette** du cube, grille en perspective qui se cale toute seule (7 poignées pour ajuster), correction des cases sur le patron, vérification que le cube est possible, puis résolution étape par étape avec les outils d'Apprendre. |
 | **v0.00.3** | Mode **Figures** aux couleurs d'Apprendre : une figure par page, pastilles, **Aide** (flèches, mauvais mouvement à défaire), **Démonstration** (minuteur de 10 s) et **Revenir** (cube résolu), badge « Réalisée » en direct. Le cube n'est plus affiché sur la page **À propos**. |
 | **v0.00.2** | Une étape = un objectif + **Aide** (flèches sur le cube), **Démonstration** (avec minuteur, ne valide pas l'étape) et **Revenir** (retour exact au début de l'étape). Solveur de la méthode débutant. Étapes à débloquer dans l'ordre. Rotation libre de la vue, gestes à **deux doigts** (vue, pincement, torsion). Icône, logo, aperçu de partage Open Graph. Page **À propos**, version dans le pied de page. Licence MIT et `.gitignore`. |
 | **v0.00.1** | Fondation : cube 3D en CSS, mouvements à la souris et au doigt, mode Apprendre, mode Figures, thème clair / sombre, menu mobile. |
@@ -194,6 +209,7 @@ Pour publier une nouvelle version : mettre à jour `js/version.js`, ce tableau e
 - [x] Mode Apprendre : Aide, Démonstration, Revenir
 - [x] Solveur de la méthode débutant
 - [x] Mode Figures
+- [x] Mode Scanner : résoudre un vrai cube à partir de photos
 - [x] Interface responsive, thème clair / sombre
 - [x] Icône, logo, aperçu de partage
 - [x] Page À propos et version

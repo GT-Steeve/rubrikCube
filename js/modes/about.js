@@ -25,6 +25,10 @@ export function mountAbout(panel) {
         <li><strong>Figures</strong> : des motifs à reproduire depuis un cube résolu, avec
         la même présentation qu'Apprendre : une figure par page, <em>Aide</em> (flèches),
         <em>Démonstration</em> et <em>Revenir</em> (retour au cube résolu).</li>
+        <li><strong>Scanner</strong> : photographie ton vrai cube (2 photos en vue isométrique
+        si ses couleurs sont les habituelles, sinon une par face), corrige les couleurs si besoin,
+        puis résous-le étape par étape avec l'<em>Aide</em> du mode Apprendre ou d'un coup avec
+        le lecteur.</li>
         <li><strong>Gestes</strong> : glisse un sticker pour tourner une face, glisse le fond
         (ou deux doigts) pour tourner la vue, pince pour zoomer.</li>
       </ul>
