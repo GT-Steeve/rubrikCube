@@ -16,12 +16,16 @@
  * On demande de tenir le cube blanc en haut et vert devant : la couleur du
  * centre de chaque face est alors connue d'avance.
  */
-import { CubeModel, FACE_NORMALS, COLOR_NAMES } from './cube-model.js';
-import { solveUpTo } from './solver.js';
-import { moveToTurn } from './notation.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { CubeModel, FACE_NORMALS, COLOR_NAMES } = RC;
+const { solveUpTo } = RC;
+const { moveToTurn } = RC;
 
 /** Ordre de prise des photos. */
-export const SCAN_ORDER = ['U', 'F', 'R', 'B', 'L', 'D'];
+const SCAN_ORDER = ['U', 'F', 'R', 'B', 'L', 'D'];
 
 /** Face qui doit se trouver EN HAUT de chaque photo. */
 const ABOVE = { U: 'B', D: 'F', F: 'U', R: 'U', B: 'U', L: 'U' };
@@ -33,14 +37,14 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const det = (a, b, c) => a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
 const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
 
-export const stickerKey = (pos, normal) => `${pos.join(',')}|${normal.join(',')}`;
+const stickerKey = (pos, normal) => `${pos.join(',')}|${normal.join(',')}`;
 
 /**
  * Les 9 cases d'une face, dans l'ordre de lecture de la photo
  * (ligne par ligne, de gauche à droite).
  * @returns {string[]} clés « pos|normale » comprises par CubeModel
  */
-export function faceKeys(face) {
+function faceKeys(face) {
   const n = FACE_NORMALS[face];
   const up = FACE_NORMALS[ABOVE[face]];
   const right = cross(neg(n), up); // on regarde la face de face : on vise -n
@@ -55,7 +59,7 @@ export function faceKeys(face) {
 }
 
 /** Les 9 cases d'une face photographiée de face, dans le carré (x, y, size). */
-export function faceStickers(face, { x, y, size }) {
+function faceStickers(face, { x, y, size }) {
   const cell = size / 3;
   return faceKeys(face).map((key, i) => ({
     key,
@@ -94,7 +98,7 @@ const ISO_GEOMETRY = [
 ];
 
 /** Les 2 photos isométriques ; faces = [haut, gauche, droite]. */
-export const ISO_SHOTS = ISO_GEOMETRY.map((g) => ({
+const ISO_SHOTS = ISO_GEOMETRY.map((g) => ({
   ...g,
   faces: [
     faceLetter(normalOfPair(g.corner, g.left, g.right)),
@@ -137,7 +141,7 @@ const farCorner = (o, a, b) => [a[0] + b[0] - o[0], a[1] + b[1] - o[1]];
  * o (coin proche), l, r, d (bouts des 3 arêtes), t (sommet du haut),
  * bl et br (sommets bas gauche et bas droit).
  */
-export function isoCorners(h) {
+function isoCorners(h) {
   return {
     o: h.o, l: h.l, r: h.r, d: h.d,
     t: h.t || farCorner(h.o, h.l, h.r),
@@ -161,7 +165,7 @@ function isoFaces(shot, c) {
  * @param {object} h     coins placés sur la photo (voir isoCorners)
  * @returns {{key: string, point: number[], face: string}[]}
  */
-export function isoStickers(shot, h) {
+function isoStickers(shot, h) {
   const out = [];
   for (const [e1, e2, quad] of isoFaces(shot, isoCorners(h))) {
     const n = normalOfPair(shot.corner, e1, e2);
@@ -181,12 +185,12 @@ export function isoStickers(shot, h) {
  * sert à dessiner la grille en perspective.
  * @returns {Function[]} une fonction (u, v) → point par face : haut, gauche, droite
  */
-export function isoFaceMaps(shot, h) {
+function isoFaceMaps(shot, h) {
   return isoFaces(shot, isoCorners(h)).map(([, , quad]) => squareToQuad(...quad));
 }
 
 /** Longueur de la plus courte des 3 arêtes qui partent du coin proche. */
-export const isoSize = (h) => Math.min(...[h.l, h.r, h.d].map((p) => Math.hypot(p[0] - h.o[0], p[1] - h.o[1])));
+const isoSize = (h) => Math.min(...[h.l, h.r, h.d].map((p) => Math.hypot(p[0] - h.o[0], p[1] - h.o[1])));
 
 const ISO_NAMES = ['o', 'l', 't', 'r', 'br', 'd', 'bl'];
 
@@ -202,7 +206,7 @@ const ISO_NAMES = ['o', 'l', 't', 'r', 'br', 'd', 'bl'];
  * @param {object} start     les 7 coins de départ
  * @returns {object} les 7 coins ajustés
  */
-export function refineIsoCorners(img, shot, start) {
+function refineIsoCorners(img, shot, start) {
   const { data, width, height } = img;
   const lum = new Float32Array(width * height);
   for (let i = 0; i < lum.length; i++) lum[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
@@ -298,13 +302,13 @@ export function refineIsoCorners(img, shot, start) {
  * ressemble ainsi à ce que montre vraiment la caméra (le dessus paraît plus
  * grand, les côtés se resserrent vers le bas).
  */
-export const ISO_VIEW = { distance: 12, elevation: 0.5 };
+const ISO_VIEW = { distance: 12, elevation: 0.5 };
 
 /**
  * Les 7 coins visibles d'un cube vu en perspective, pour une photo donnée.
  * @returns {{o, l, r, d, t, bl, br}} points dans le repère de l'image (y vers le bas), non cadrés
  */
-export function projectIsoCorners(shot, { distance, elevation } = ISO_VIEW) {
+function projectIsoCorners(shot, { distance, elevation } = ISO_VIEW) {
   const top = normalOfPair(shot.corner, shot.left, shot.right);
   const length = (v) => Math.hypot(v[0], v[1], v[2]);
   const unit = (v) => scale(v, 1 / length(v));
@@ -333,7 +337,7 @@ export function projectIsoCorners(shot, { distance, elevation } = ISO_VIEW) {
  * Position de départ de la grille (et forme de la silhouette) dans un carré
  * (x, y, side) : le cube vu comme au téléphone, centré, sur 80 % du carré.
  */
-export function isoTemplate(x, y, side) {
+function isoTemplate(x, y, side) {
   const raw = projectIsoCorners(ISO_SHOTS[0]); // les 2 photos ont la même forme
   const pts = Object.values(raw);
   const minX = Math.min(...pts.map((p) => p[0]));
@@ -346,7 +350,7 @@ export function isoTemplate(x, y, side) {
   return Object.fromEntries(Object.entries(raw).map(([name, p]) => [name, [cx + p[0] * k, cy + p[1] * k]]));
 }
 
-export const centerKey = (face) => stickerKey(FACE_NORMALS[face], FACE_NORMALS[face]);
+const centerKey = (face) => stickerKey(FACE_NORMALS[face], FACE_NORMALS[face]);
 
 
 // ---------------------------------------------------------------------------
@@ -358,7 +362,7 @@ function toLinear(c) {
   return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 }
 
-export function rgbToLab([r, g, b]) {
+function rgbToLab([r, g, b]) {
   const R = toLinear(r);
   const G = toLinear(g);
   const B = toLinear(b);
@@ -404,7 +408,7 @@ function median(values) {
  * et on prend la médiane, peu sensible aux reflets.
  * @returns {number[][]} une couleur Lab par point
  */
-export function samplePoints(ctx, points, half) {
+function samplePoints(ctx, points, half) {
   half = Math.max(1, Math.round(half));
   const out = [];
   for (const [px, py] of points) {
@@ -436,7 +440,7 @@ export function samplePoints(ctx, points, half) {
  * @param {Record<string, number>} taken   cases déjà occupées par couleur (centres, retouches)
  * @returns {Map<string, string>} clé → couleur
  */
-export function classify(samples, centers, taken = {}) {
+function classify(samples, centers, taken = {}) {
   const colors = Object.keys(FACE_NORMALS);
   let refs = Object.fromEntries(colors.map((c) => [c, centers.get(c) || TYPICAL_LAB[c]]));
   let result = new Map();
@@ -486,7 +490,7 @@ function permutations(list) {
  * @returns {Record<string, string> | null} face → vraie couleur, si elle diffère
  *   de la couleur attendue et forme un cube possible ; sinon null
  */
-export function detectCenterColors(centers) {
+function detectCenterColors(centers) {
   if (centers.size < 6) return null;
   const faces = Object.keys(FACE_NORMALS);
   let best = null;
@@ -537,7 +541,7 @@ function parity(perm) {
  * @param {Map<string, string|null>} facelets  clé → couleur (null : inconnue)
  * @returns {{ok: boolean, errors: string[], model: CubeModel|null}}
  */
-export function analyze(facelets) {
+function analyze(facelets) {
   const errors = [];
 
   // Toutes les cases connues, 9 de chaque couleur
@@ -621,7 +625,7 @@ export function analyze(facelets) {
  * Solution complète (méthode débutant) d'un état valide.
  * @returns {{name: string, amount: number}[] | null}  null si le solveur échoue
  */
-export function solveScanned(model) {
+function solveScanned(model) {
   try {
     const moves = solveUpTo(model, 6);
     const check = model.clone();
@@ -633,3 +637,5 @@ export function solveScanned(model) {
   }
 }
 
+Object.assign(RC, { SCAN_ORDER, stickerKey, faceKeys, faceStickers, ISO_SHOTS, isoCorners, isoStickers, isoFaceMaps, isoSize, refineIsoCorners, ISO_VIEW, projectIsoCorners, isoTemplate, centerKey, rgbToLab, samplePoints, classify, detectCenterColors, analyze, solveScanned });
+})();

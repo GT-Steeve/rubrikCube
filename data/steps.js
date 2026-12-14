@@ -5,8 +5,11 @@
  *
  * Couleurs : U = blanc, D = jaune, F = vert, B = bleu, R = rouge, L = orange.
  */
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
 
-export const STEPS = [
+const STEPS = [
   {
     id: 'croix',
     title: 'La croix blanche',
@@ -45,7 +48,7 @@ export const STEPS = [
 ];
 
 /** Vérification cumulative : l'étape i n'est validée que si les précédentes le sont aussi. */
-export const STEP_CHECKS = [
+const STEP_CHECKS = [
   (m) => m.isCrossDone('U'),
   (m) => m.isLayerDone('U'),
   (m) => m.isTwoLayersDone('U'),
@@ -55,7 +58,7 @@ export const STEP_CHECKS = [
   (m) => m.isSolved(),
 ];
 
-export function stepStatuses(model) {
+function stepStatuses(model) {
   const result = [];
   let previous = true;
   for (const check of STEP_CHECKS) {
@@ -64,3 +67,6 @@ export function stepStatuses(model) {
   }
   return result;
 }
+
+Object.assign(RC, { STEPS, STEP_CHECKS, stepStatuses });
+})();

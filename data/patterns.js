@@ -3,8 +3,11 @@
  * Bibliothèque de figures. Chaque figure se réalise à partir d'un cube résolu.
  * Tous les algorithmes ont été vérifiés sur le modèle du cube.
  */
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
 
-export const PATTERNS = [
+const PATTERNS = [
   {
     id: 'damier',
     name: 'Damier',
@@ -48,3 +51,6 @@ export const PATTERNS = [
     description: "Toutes les arêtes sont retournées sur place. Célèbre : c'est l'une des positions les plus éloignées de la solution (20 mouvements).",
   },
 ];
+
+Object.assign(RC, { PATTERNS });
+})();

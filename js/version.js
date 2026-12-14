@@ -3,6 +3,13 @@
  * Version du projet : à mettre à jour à chaque nouvelle version
  * (penser aussi au README et à patchNote.txt).
  */
-export const VERSION = 'v0.00.4';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
 
-export const REPO_URL = 'https://github.com/GT-Steeve/rubrikCube';
+const VERSION = 'v0.01.0';
+
+const REPO_URL = 'https://github.com/GT-Steeve/rubrikCube';
+
+Object.assign(RC, { VERSION, REPO_URL });
+})();

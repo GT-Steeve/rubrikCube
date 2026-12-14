@@ -2,6 +2,7 @@ v0.00.1 = fondation
 v0.00.2 = début Instruction étape + polish rotation + indication meta
 v0.00.3 = Polish figure
 v0.00.4 = scanner rubrik cube 
+v0.01.0 = polish scanner rubrik's cube étape 1
 
 ** next Idea **
 poursuivre Instruction étape

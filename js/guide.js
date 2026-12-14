@@ -7,11 +7,15 @@
  * le nouvel état : on ne peut pas « se perdre ».
  * Pour une suite fixée (figures), un mauvais mouvement est simplement à défaire.
  */
-import { solveUpTo } from './solver.js';
-import { isRotation, invertMove } from './notation.js';
-import { stepStatuses } from '../data/steps.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
 
-export class Guide {
+const { solveUpTo } = RC;
+const { isRotation, invertMove } = RC;
+const { stepStatuses } = RC;
+
+class Guide {
   constructor(app) {
     this.app = app;
     this.active = false;
@@ -148,3 +152,6 @@ export class Guide {
     for (const cb of this.listeners) cb(this);
   }
 }
+
+Object.assign(RC, { Guide });
+})();

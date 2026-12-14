@@ -8,15 +8,19 @@
  *
  * On ne passe à l'étape suivante qu'une fois l'étape réussie sur le cube.
  */
-import { STEPS, stepStatuses } from '../../data/steps.js';
-import { formatMove, describeMove, isRotation } from '../notation.js';
-import { solveUpTo } from '../solver.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { STEPS, stepStatuses } = RC;
+const { formatMove, describeMove, isRotation } = RC;
+const { solveUpTo } = RC;
 
 const DEMO_HOLD = 10000; // durée du minuteur après une démonstration (ms)
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-export function mountLearn(panel, app) {
+function mountLearn(panel, app) {
   let current = 0; // étape affichée (0 à 6)
   // Point de départ de chaque étape : état des faces + orientation de la vue,
   // enregistré quand on entre dans l'étape en avançant (pour « Revenir »).
@@ -329,3 +333,6 @@ export function mountLearn(panel, app) {
     offScramble();
   };
 }
+
+Object.assign(RC, { mountLearn });
+})();

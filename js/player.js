@@ -3,9 +3,13 @@
  * Lecture pas à pas d'un algorithme sur le cube : lecture, pause,
  * mouvement suivant / précédent, retour au début, aller à la fin.
  */
-import { invertMove, invertAlgorithm } from './notation.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
 
-export class Player {
+const { invertMove, invertAlgorithm } = RC;
+
+class Player {
   constructor(view) {
     this.view = view;
     this.moves = [];
@@ -141,3 +145,6 @@ export class Player {
     for (const cb of this.finishListeners) cb(this);
   }
 }
+
+Object.assign(RC, { Player });
+})();

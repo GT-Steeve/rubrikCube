@@ -5,7 +5,11 @@
  *   - glisser le fond                      → tourne la vue
  *   - clavier (bonus sur ordinateur)
  */
-import { moveFromTurn } from './notation.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { moveFromTurn } = RC;
 
 const DRAG_THRESHOLD = 12; // pixels avant de décider du mouvement
 const AXES = ['x', 'y', 'z'];
@@ -73,7 +77,7 @@ const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
  *                                     pincer  : zoom (onZoom)
  *                                     torsion : fait pivoter le cube à l'écran
  */
-export function setupPointer(element, view, onMove, { onZoom, canTurn = () => true } = {}) {
+function setupPointer(element, view, onMove, { onZoom, canTurn = () => true } = {}) {
   const pointers = new Map(); // doigts posés : id → { x, y }
   let drag = null; // geste à un doigt
   let multi = null; // geste à deux doigts : { mid, dist, angle }
@@ -191,7 +195,7 @@ const KEY_MOVES = {
  *   ← / →         → mouvement précédent / suivant
  *   Ctrl + Z      → annuler
  */
-export function setupKeyboard({ onMove, onToggle, onNext, onPrev, onUndo }) {
+function setupKeyboard({ onMove, onToggle, onNext, onPrev, onUndo }) {
   document.addEventListener('keydown', (e) => {
     const tag = e.target.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
@@ -218,3 +222,6 @@ export function setupKeyboard({ onMove, onToggle, onNext, onPrev, onUndo }) {
     }
   });
 }
+
+Object.assign(RC, { setupPointer, setupKeyboard });
+})();

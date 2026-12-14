@@ -13,12 +13,13 @@
  *
  * L'état du scan est gardé quand on change d'onglet (pendant la visite).
  */
-import { COLOR_NAMES } from '../cube-model.js';
-import { STEPS, stepStatuses } from '../../data/steps.js';
-import {
-  SCAN_ORDER, ISO_SHOTS, faceKeys, centerKey, faceStickers, isoStickers, isoTemplate, isoFaceMaps, isoSize, refineIsoCorners,
-  samplePoints, classify, detectCenterColors, analyze, solveScanned,
-} from '../scan.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { COLOR_NAMES } = RC;
+const { STEPS, stepStatuses } = RC;
+const { SCAN_ORDER, ISO_SHOTS, faceKeys, centerKey, faceStickers, isoStickers, isoTemplate, isoFaceMaps, isoSize, refineIsoCorners, samplePoints, classify, detectCenterColors, analyze, solveScanned } = RC;
 
 const FACE_LABEL = {
   U: 'Face blanche', F: 'Face verte', R: 'Face rouge', B: 'Face bleue', L: 'Face orange', D: 'Face jaune',
@@ -202,33 +203,27 @@ function buildNet(container, colorOf, { onPaint = null, highlight = [] } = {}) {
 
 // ------------------------------------------------------------------ Mode
 
-export function mountScan(panel, app) {
+function mountScan(panel, app) {
   let stream = null; // flux de la caméra
   let photo = null; // { frame } (face) ou { handles } (iso) pendant le réglage de la grille
   let solution = null;
   const hasCamera = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   panel.innerHTML = `
-    <header class="learn-head">
-      <h2>Scanner un vrai cube</h2>
+    <header class="learn-head scan-head">
+      <h2>Scanner un Rubik's Cube</h2>
       <nav class="stepper scan-faces" aria-label="Photos"></nav>
     </header>
 
     <section class="scan-ask" hidden>
       <article class="learn-page">
-        <p class="goal">🧊 <b>Ton Rubik's Cube ressemble-t-il à ceci ?</b><br>
-        Regarde seulement les <b>centres</b> (la case du milieu de chaque face) : ce sont eux qui donnent
+        <p class="goal">Regarde seulement les <b>centres</b> (la case du milieu de chaque face) : ce sont eux qui donnent
         la couleur de chaque face.</p>
         <div class="scan-net scan-net-ref" aria-label="Patron d'un cube aux couleurs habituelles"></div>
-        <p class="scan-pairs">Centres opposés :
-          <span class="scan-pair"><i data-c="U"></i> blanc ↔ jaune <i data-c="D"></i></span>
-          <span class="scan-pair"><i data-c="B"></i> bleu ↔ vert <i data-c="F"></i></span>
-          <span class="scan-pair"><i data-c="R"></i> rouge ↔ orange <i data-c="L"></i></span>
-        </p>
-        <p class="muted small">Si oui, <b>2 photos</b> en vue isométrique (3 faces par photo) suffisent.</p>
-        <div class="scan-actions">
-          <button type="button" class="btn primary" data-act="method-iso">✔ Oui : 2 photos</button>
-          <button type="button" class="btn" data-act="method-faces">✕ Non, mes couleurs sont différentes : 6 photos</button>
+        <p class="scan-question">🧊 <b>Ton Rubik's Cube ressemble-t-il à ceci ?</b></p>
+        <div class="scan-actions scan-yesno">
+          <button type="button" class="btn primary" data-act="method-iso">✔ Oui</button>
+          <button type="button" class="btn" data-act="method-faces">✕ Non</button>
         </div>
       </article>
     </section>
@@ -456,6 +451,7 @@ export function mountScan(panel, app) {
     editEl.hidden = !state.method || state.loaded;
     resultEl.hidden = !state.loaded;
     document.body.classList.toggle('scan-editing', !state.loaded);
+    document.body.classList.toggle('scan-asking', !state.method);
     renderDots();
     if (state.method && !state.loaded) {
       renderShot();
@@ -835,6 +831,9 @@ export function mountScan(panel, app) {
 
   return () => {
     stopCamera();
-    document.body.classList.remove('scan-editing');
+    document.body.classList.remove('scan-editing', 'scan-asking');
   };
 }
+
+Object.assign(RC, { mountScan });
+})();

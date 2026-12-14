@@ -452,6 +452,9 @@ kbd {
 
 .goal { border-left: 3px solid var(--accent); margin-bottom: 12px; }
 
+/* Scanner : la question d'introduction s'affiche sans cadre */
+.scan-ask .goal { padding: 0; border-left: none; background: none; }
+
 /* Aide | Revenir | Démonstration : trois boutons de même largeur, Revenir au milieu */
 .learn-page .step-tools .btn { flex: 1 1 0; white-space: nowrap; }
 
@@ -709,23 +712,7 @@ body.scan-editing .panel { position: static; max-height: none; }
 .scan-net-ref { max-width: 300px; }
 span.scan-cell { display: block; cursor: default; }
 .scan-cell.blank { background: #3a3f4b; } /* gris neutre : ne doit pas ressembler au blanc */
-.scan-pairs { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 0.9rem; margin: 0 0 8px; }
-.scan-pair {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-}
-.scan-pair i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0, 0, 0, 0.3); }
-.scan-pair i[data-c="U"] { background: var(--c-U); }
-.scan-pair i[data-c="D"] { background: var(--c-D); }
-.scan-pair i[data-c="F"] { background: var(--c-F); }
-.scan-pair i[data-c="B"] { background: var(--c-B); }
-.scan-pair i[data-c="R"] { background: var(--c-R); }
-.scan-pair i[data-c="L"] { background: var(--c-L); }
+.scan-question { margin: 4px 0 10px; text-align: center; }
 
 .scan-orient {
   padding: 8px 12px;
@@ -743,6 +730,8 @@ span.scan-cell { display: block; cursor: default; }
 .scan-steps li { margin-bottom: 3px; }
 
 .scan-actions { display: flex; flex-direction: column; gap: 8px; }
+.scan-yesno { flex-direction: row; }
+.scan-yesno .btn { flex: 1 1 0; }
 
 /* ------------------------------------------------------- À propos */
 
@@ -778,17 +767,6 @@ body[data-mode="about"] .panel { position: static; max-height: none; }
   padding: 14px 16px 22px;
   color: var(--muted);
   font-size: 0.85rem;
-}
-
-/* ------------------------------------------------- Avertissement file:// */
-
-.file-warning {
-  margin: 16px 24px 0;
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  background: rgba(255, 107, 107, 0.15);
-  border: 1px solid var(--danger);
-  color: var(--text);
 }
 
 /* -------------------------------------------------------------- Toast */
@@ -882,5 +860,29 @@ body[data-mode="about"] .panel { position: static; max-height: none; }
 /* Mobile : la caméra prend toute la largeur pour bien aligner le cube */
 @media (max-width: 700px) {
   .scan-viewport { max-width: none; }
+  /* Le titre du Scanner reste visible (celui d'Apprendre est masqué sur mobile) */
+  .scan-head { flex-wrap: wrap; gap: 8px; }
+  .scan-head h2 { display: block; width: 100%; text-align: center; }
   .scan-illus { width: 72px; height: 72px; }
+
+  /* Question « Ton Rubik's Cube ressemble-t-il à ceci ? » : toute la hauteur de l'écran */
+  body.scan-asking .layout { display: flex; flex-direction: column; min-height: calc(100dvh - 67px); }
+  body.scan-asking .panel { flex: 1; display: flex; flex-direction: column; }
+  body.scan-asking .scan-ask,
+  body.scan-asking .scan-ask .learn-page { flex: 1; display: flex; flex-direction: column; }
+  body.scan-asking .scan-ask .goal { margin-bottom: 0; }
+  body.scan-asking .scan-yesno .btn { padding-top: 12px; padding-bottom: 12px; }
+
+  /* Patron debout (U / L F R / D / B) : le plus grand possible dans la place qui reste */
+  .scan-net-ref {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      ". U ."
+      "L F R"
+      ". D ."
+      ". B .";
+    width: min(100%, calc((100dvh - 340px) * 0.75));
+    max-width: none;
+    margin: auto;
+  }
 }

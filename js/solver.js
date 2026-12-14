@@ -8,9 +8,13 @@
  *
  * Couleurs : 'U' = blanc, 'D' = jaune (couleur d'origine de chaque face).
  */
-import { CubeModel, rotateVec } from './cube-model.js';
-import { parseAlgorithm, moveToTurn } from './notation.js';
-import { stepStatuses } from '../data/steps.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { CubeModel, rotateVec } = RC;
+const { parseAlgorithm, moveToTurn } = RC;
+const { stepStatuses } = RC;
 
 const AXIS_INDEX = { x: 0, y: 1, z: 2 };
 const FACES = ['U', 'D', 'R', 'L', 'F', 'B'];
@@ -93,7 +97,7 @@ function fromFront(alg, front) {
 }
 
 /** Fusionne les mouvements successifs d'une même face : U U → U2, R R' → rien. */
-export function simplify(moves) {
+function simplify(moves) {
   const out = [];
   for (const m of moves) {
     const last = out[out.length - 1];
@@ -388,7 +392,7 @@ const SOLVERS = [solveCross, solveWhiteCorners, solveSecondLayer, solveYellowCro
  * faites sont sautées). Le modèle passé n'est pas modifié.
  * @returns {{name: string, amount: number}[]}
  */
-export function solveUpTo(model, stepIndex) {
+function solveUpTo(model, stepIndex) {
   const m = model.clone();
   const out = [];
   const apply = (alg) => {
@@ -407,3 +411,6 @@ export function solveUpTo(model, stepIndex) {
   }
   return simplify(out);
 }
+
+Object.assign(RC, { simplify, solveUpTo });
+})();

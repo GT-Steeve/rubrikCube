@@ -9,8 +9,11 @@
  *     n = direction vers laquelle le sticker regarde, c = sa couleur
  *     (désignée par la face d'origine : U = blanc, D = jaune, F = vert...).
  */
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
 
-export const FACE_NORMALS = {
+const FACE_NORMALS = {
   U: [0, 1, 0],
   D: [0, -1, 0],
   R: [1, 0, 0],
@@ -19,7 +22,7 @@ export const FACE_NORMALS = {
   B: [0, 0, -1],
 };
 
-export const COLOR_NAMES = {
+const COLOR_NAMES = {
   U: 'blanc',
   D: 'jaune',
   F: 'vert',
@@ -43,14 +46,14 @@ function rot90(v, axis) {
 }
 
 /** Rotation d'un vecteur d'un angle multiple de 90°. */
-export function rotateVec(v, axis, angle) {
+function rotateVec(v, axis, angle) {
   const quarters = (((Math.round(angle / 90)) % 4) + 4) % 4;
   let out = v.slice();
   for (let i = 0; i < quarters; i++) out = rot90(out, axis);
   return out;
 }
 
-export class CubeModel {
+class CubeModel {
   constructor() {
     this.reset();
   }
@@ -208,3 +211,6 @@ export class CubeModel {
     return this.cubies.every((c) => this.cubieSolved(c));
   }
 }
+
+Object.assign(RC, { FACE_NORMALS, COLOR_NAMES, rotateVec, CubeModel });
+})();

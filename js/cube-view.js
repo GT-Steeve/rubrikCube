@@ -7,7 +7,11 @@
  * (turn, applyInstant, reset, rotateView, resetView, setZoom, hitTest,
  * projectDirection, onChange).
  */
-import { moveToTurn } from './notation.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { moveToTurn } = RC;
 
 /**
  * Les 6 directions d'un cubie : classe CSS, normale, et repère 2D de la face
@@ -83,7 +87,7 @@ function el(tag, className) {
   return node;
 }
 
-export class CubeView {
+class CubeView {
   /**
    * @param {HTMLElement} root  conteneur (la "scène")
    * @param {import('./cube-model.js').CubeModel} model
@@ -422,3 +426,6 @@ export class CubeView {
     for (const cb of this.listeners) cb(event);
   }
 }
+
+Object.assign(RC, { CubeView });
+})();

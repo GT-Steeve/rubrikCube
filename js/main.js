@@ -2,17 +2,21 @@
  * main.js
  * Point d'entrée : crée le modèle, la vue, le lecteur, et gère les modes.
  */
-import { CubeModel } from './cube-model.js';
-import { CubeView } from './cube-view.js';
-import { Player } from './player.js';
-import { invertMove, formatMove, randomScramble } from './notation.js';
-import { setupPointer, setupKeyboard } from './controls.js';
-import { mountLearn } from './modes/learn.js';
-import { mountPatterns } from './modes/patterns.js';
-import { Guide } from './guide.js';
-import { mountAbout } from './modes/about.js';
-import { mountScan } from './modes/scan.js';
-import { VERSION, REPO_URL } from './version.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { CubeModel } = RC;
+const { CubeView } = RC;
+const { Player } = RC;
+const { invertMove, formatMove, randomScramble } = RC;
+const { setupPointer, setupKeyboard } = RC;
+const { mountLearn } = RC;
+const { mountPatterns } = RC;
+const { Guide } = RC;
+const { mountAbout } = RC;
+const { mountScan } = RC;
+const { VERSION, REPO_URL } = RC;
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -318,3 +322,4 @@ renderThemeButtons();
 // Au démarrage, le cube est mélangé : prêt à être résolu
 app.scramble({ instant: true });
 setMode(location.hash.slice(1));
+})();

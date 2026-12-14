@@ -9,15 +9,19 @@
  *
  * Toutes les figures sont accessibles, dans n'importe quel ordre.
  */
-import { PATTERNS } from '../../data/patterns.js';
-import { parseAlgorithm, invertAlgorithm, moveToTurn, formatMove, describeMove } from '../notation.js';
-import { CubeModel } from '../cube-model.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
+
+const { PATTERNS } = RC;
+const { parseAlgorithm, invertAlgorithm, moveToTurn, formatMove, describeMove } = RC;
+const { CubeModel } = RC;
 
 const DEMO_HOLD = 10000; // durée du minuteur après une démonstration (ms)
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
-export function mountPatterns(panel, app) {
+function mountPatterns(panel, app) {
   const figures = PATTERNS.map((p) => ({ ...p, moves: parseAlgorithm(p.alg) }));
   let current = 0; // figure affichée
   const done = new Set(); // figures réalisées soi-même (pas en démonstration)
@@ -306,3 +310,6 @@ export function mountPatterns(panel, app) {
     offGuide();
   };
 }
+
+Object.assign(RC, { mountPatterns });
+})();

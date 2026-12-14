@@ -1,9 +1,13 @@
 /**
  * about.js — Page « À propos » : le but du projet et sa version.
  */
-import { VERSION, REPO_URL } from '../version.js';
+(() => {
+'use strict';
+const RC = (window.RC = window.RC || {});
 
-export function mountAbout(panel) {
+const { VERSION, REPO_URL } = RC;
+
+function mountAbout(panel) {
   panel.innerHTML = `
     <header class="panel-head">
       <h2>À propos</h2>
@@ -43,3 +47,6 @@ export function mountAbout(panel) {
     </section>
   `;
 }
+
+Object.assign(RC, { mountAbout });
+})();

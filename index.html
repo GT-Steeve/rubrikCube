@@ -50,9 +50,9 @@
 
     <div class="menu" id="menu">
       <nav class="tabs" role="tablist" aria-label="Modes">
+        <button type="button" class="tab" role="tab" data-mode="scan">📷 Scanner</button>
         <button type="button" class="tab" role="tab" data-mode="learn">📘 Apprendre</button>
         <button type="button" class="tab" role="tab" data-mode="patterns">🌸 Figures</button>
-        <button type="button" class="tab" role="tab" data-mode="scan">📷 Scanner</button>
         <button type="button" class="tab" role="tab" data-mode="about">ℹ️ À propos</button>
       </nav>
       <div class="theme-switch" role="group" aria-label="Thème">
@@ -107,15 +107,23 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <!-- Les modules JS sont bloqués en file:// : on prévient au lieu d'afficher une page vide. -->
-  <script>
-    if (location.protocol === 'file:') {
-      document.body.insertAdjacentHTML('afterbegin',
-        '<div class="file-warning">⚠️ Le cube ne peut pas s\'afficher quand la page est ouverte par double-clic (file://). ' +
-        'Lance un serveur local : dans VS Code, clic droit sur index.html → <b>Open with Live Server</b>, ' +
-        'ou dans un terminal : <code>python -m http.server 8000</code> puis ouvre <b>http://localhost:8000</b>.</div>');
-    }
-  </script>
-  <script type="module" src="js/main.js"></script>
+  <!-- Scripts classiques (pas de modules ES) : la page marche aussi en double-clic (file://).
+       Chaque fichier publie ce qu'il exporte dans window.RC : l'ordre de chargement compte. -->
+  <script src="js/version.js"></script>
+  <script src="js/notation.js"></script>
+  <script src="js/cube-model.js"></script>
+  <script src="data/steps.js"></script>
+  <script src="data/patterns.js"></script>
+  <script src="js/cube-view.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/solver.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/scan.js"></script>
+  <script src="js/modes/about.js"></script>
+  <script src="js/modes/learn.js"></script>
+  <script src="js/modes/patterns.js"></script>
+  <script src="js/modes/scan.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

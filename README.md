@@ -5,7 +5,7 @@
 <h1 align="center">rubrikCube</h1>
 
 <p align="center">
-  <strong>Version v0.00.4</strong> · HTML / CSS / JS · Licence MIT
+  <strong>Version v0.01.0</strong> · HTML / CSS / JS · Licence MIT
 </p>
 
 Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
@@ -175,11 +175,10 @@ Ainsi, en V2, **seule la vue sera remplacée** par une version three.js. Le mod�
 
 ## 🚀 Lancer le projet
 
-Aucune installation n'est nécessaire, mais le projet utilise des **modules ES** (`import` / `export`).
-Les navigateurs les bloquent quand `index.html` est ouvert directement (`file://`). Il faut donc un petit serveur local :
+Aucune installation ni serveur : il suffit d'**ouvrir `index.html`** dans un navigateur (double-clic).
+Les scripts sont des scripts classiques (pas de modules ES) : chaque fichier publie ce qu'il partage dans `window.RC`, et `index.html` les charge dans l'ordre des dépendances. Un nouveau fichier JS doit donc y être ajouté au bon endroit.
 
-- extension VS Code **Live Server** : clic droit sur `index.html` → *Open with Live Server* ;
-- ou, dans le dossier du projet : `python -m http.server 8000`, puis ouvrir <http://localhost:8000>.
+Un serveur local (Live Server, `python -m http.server 8000`) marche aussi.
 
 On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la fin de l'adresse.
 
@@ -191,6 +190,7 @@ On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la
 
 | Version | Contenu |
 |---------|---------|
+| **v0.01.0** | **Scanner** en premier dans le menu. Écran de départ simplifié : titre « Scanner un Rubik's Cube » visible sur mobile, patron puis question, boutons **Oui / Non** côte à côte ; sur mobile, l'écran occupe toute la hauteur et le patron est **debout**. Le projet s'ouvre **par double-clic** sur `index.html` (scripts classiques au lieu des modules ES, plus besoin de serveur local). |
 | **v0.00.4** | Nouvel onglet **Scanner** : on photographie un vrai cube pour le résoudre. Si les centres sont dans la disposition habituelle (blanc/jaune, bleu/vert, rouge/orange), **2 photos isométriques** suffisent, sinon une photo par face. Caméra mobile avec **silhouette** du cube, grille en perspective qui se cale toute seule (7 poignées pour ajuster), correction des cases sur le patron, vérification que le cube est possible, puis résolution étape par étape avec les outils d'Apprendre. |
 | **v0.00.3** | Mode **Figures** aux couleurs d'Apprendre : une figure par page, pastilles, **Aide** (flèches, mauvais mouvement à défaire), **Démonstration** (minuteur de 10 s) et **Revenir** (cube résolu), badge « Réalisée » en direct. Le cube n'est plus affiché sur la page **À propos**. |
 | **v0.00.2** | Une étape = un objectif + **Aide** (flèches sur le cube), **Démonstration** (avec minuteur, ne valide pas l'étape) et **Revenir** (retour exact au début de l'étape). Solveur de la méthode débutant. Étapes à débloquer dans l'ordre. Rotation libre de la vue, gestes à **deux doigts** (vue, pincement, torsion). Icône, logo, aperçu de partage Open Graph. Page **À propos**, version dans le pied de page. Licence MIT et `.gitignore`. |
@@ -226,7 +226,7 @@ Pour publier une nouvelle version : mettre à jour `js/version.js`, ce tableau e
 
 | Version | Technos |
 |---------|---------|
-| V1 | HTML5, CSS3 (transforms 3D), JavaScript ES6+ (modules) |
+| V1 | HTML5, CSS3 (transforms 3D), JavaScript ES6+ (scripts classiques, sans build) |
 | V2 | + three.js |
 
 ---
