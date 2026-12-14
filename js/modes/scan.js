@@ -6,7 +6,8 @@
  *        Oui → 2 photos en vue isométrique (un coin vers l'objectif, 3 faces).
  *        Non → 6 photos, une par face.
  *   1. Sur chaque photo, on place la grille (poignées), on valide.
- *   2. Les couleurs lues s'affichent sur le patron : on corrige d'un toucher.
+ *   2. Une fois toutes les photos prises, les couleurs lues s'affichent sur
+ *      le patron (confirmation) : on corrige d'un toucher.
  *   3. L'état est vérifié, chargé sur le cube 3D, et on le résout avec les
  *      outils déjà présents : le mode Apprendre (Aide, Démonstration) ou le
  *      lecteur pas à pas pour la solution complète.
@@ -21,33 +22,27 @@ const { COLOR_NAMES } = RC;
 const { STEPS, stepStatuses } = RC;
 const { SCAN_ORDER, ISO_SHOTS, faceKeys, centerKey, faceStickers, isoStickers, isoTemplate, isoFaceMaps, isoSize, refineIsoCorners, samplePoints, classify, detectCenterColors, analyze, solveScanned } = RC;
 
-const FACE_LABEL = {
-  U: 'Face blanche', F: 'Face verte', R: 'Face rouge', B: 'Face bleue', L: 'Face orange', D: 'Face jaune',
-};
-
 /** Les photos de chaque méthode. */
 const SHOTS = {
   iso: [
     {
       kind: 'iso',
       geometry: ISO_SHOTS[0],
-      title: 'Photo 1 : blanc, vert, rouge',
-      hold: 'Tiens le cube <b>blanc en haut</b>, <b>vert à gauche</b> et <b>rouge à droite</b> : un coin pointe vers toi. '
-        + 'Photographie-le un peu du dessus pour bien voir les 3 faces.',
+      title: 'Face : blanc, vert, rouge',
+      hold: 'Place ton cube <b>comme sur le dessin</b> : <b>blanc en haut</b>, <b>vert à gauche</b> et <b>rouge à droite</b>.',
     },
     {
       kind: 'iso',
       geometry: ISO_SHOTS[1],
-      title: 'Photo 2 : jaune, orange, bleu',
-      hold: 'Retourne le cube : <b>jaune en haut</b>, <b>orange à gauche</b> et <b>bleu à droite</b>, '
-        + 'le coin opposé vers toi. Même cadrage que la photo 1.',
+      title: 'Face : jaune, orange, bleu',
+      hold: 'Place ton cube <b>comme sur le dessin</b> : <b>jaune en haut</b>, <b>orange à gauche</b> et <b>bleu à droite</b>.',
     },
   ],
   faces: SCAN_ORDER.map((face) => ({
     kind: 'face',
     face,
     above: { U: 'B', D: 'F' }[face] || 'U', // face qui doit être en haut de la photo
-    title: FACE_LABEL[face],
+    title: `Face : ${COLOR_NAMES[face]}`,
     hold: {
       U: 'Regarde le dessus du cube (blanc), le <b>vert vers toi</b> : le bleu est en haut de la photo.',
       F: 'Regarde la face verte, le <b>blanc en haut</b>.',
@@ -125,6 +120,7 @@ const state = {
   colorMap: null, // face → vraie couleur, si le cube n'était pas tenu comme demandé
   current: 0, // photo affichée
   brush: null, // couleur choisie pour retoucher
+  confirm: false, // étape de vérification des couleurs lues (après tous les scans)
   loaded: false, // l'état a été chargé sur le cube 3D
 };
 
@@ -141,6 +137,7 @@ function resetState(method = null) {
   state.colorMap = null;
   state.current = 0;
   state.brush = null;
+  state.confirm = false;
   state.loaded = false;
 }
 resetState();
@@ -212,7 +209,6 @@ function mountScan(panel, app) {
   panel.innerHTML = `
     <header class="learn-head scan-head">
       <h2>Scanner un Rubik's Cube</h2>
-      <nav class="stepper scan-faces" aria-label="Photos"></nav>
     </header>
 
     <section class="scan-ask" hidden>
@@ -229,9 +225,9 @@ function mountScan(panel, app) {
     </section>
 
     <div class="scan-edit" hidden>
+      <div class="scan-shots">
       <article class="learn-page">
-        <div class="page-step">
-          <span class="step-num big"></span>
+        <div class="page-step scan-title-row">
           <h3 class="scan-face-title"></h3>
           <span class="live"></span>
         </div>
@@ -242,38 +238,37 @@ function mountScan(panel, app) {
 
         <div class="step-tools scan-sources">
           ${hasCamera
-    ? '<button type="button" class="btn primary scan-take" data-act="camera">📷 Prendre une photo</button>'
-    : `<label class="btn primary scan-take scan-file">📷 Prendre une photo
+    ? `<button type="button" class="btn primary scan-take" data-act="camera">📷 Prendre la photo</button>
+          <label class="scan-file" hidden><input type="file" accept="image/*" capture="environment" hidden></label>`
+    : `<label class="btn primary scan-take scan-file">📷 Prendre la photo
             <input type="file" accept="image/*" capture="environment" hidden>
           </label>`}
-          <label class="btn small scan-file">🖼️ Importer
-            <input type="file" accept="image/*" hidden>
-          </label>
         </div>
 
         <div class="scan-camera" hidden>
+          <!-- Même place que la consigne de la vérification : la photo garde la place de la caméra -->
+          <p class="muted small scan-tip-space">Aligne ton cube sur la silhouette.</p>
           <div class="scan-viewport">
             <video playsinline muted autoplay></video>
             <svg class="scan-silhouette" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
           </div>
-          <p class="small scan-camera-tip"></p>
+          <!-- Même place que le bouton « Prendre la photo » de l'écran précédent -->
           <div class="step-tools">
-            <button type="button" class="btn primary scan-shoot" data-act="shoot">📸 Prendre la photo</button>
-            <button type="button" class="btn small" data-act="cancel">✕ Annuler</button>
+            <button type="button" class="btn primary scan-take" data-act="shoot">📸 Capturer</button>
           </div>
         </div>
 
         <div class="scan-adjust" hidden>
+          <p class="muted small scan-adjust-tip scan-tip-space"></p>
           <div class="scan-photo">
             <canvas></canvas>
             <div class="scan-frame movable"></div>
             <svg class="scan-iso movable" preserveAspectRatio="none"></svg>
           </div>
-          <p class="muted small scan-adjust-tip"></p>
           <label class="slider scan-size">Taille <input type="range" min="15" max="100" value="80"></label>
+          <!-- Même place que les boutons « Prendre la photo » et « Capturer » -->
           <div class="step-tools">
-            <button type="button" class="btn small primary" data-act="use">✔ Valider la photo</button>
-            <button type="button" class="btn small" data-act="cancel">✕ Annuler</button>
+            <button type="button" class="btn primary scan-take" data-act="use">✔ Valider</button>
           </div>
         </div>
       </article>
@@ -283,19 +278,31 @@ function mountScan(panel, app) {
         <span class="pager-label muted small"></span>
         <button type="button" class="btn" data-page="1">Suivante ›</button>
       </nav>
+      <!-- Pendant la prise de vue, « Annuler » prend la place de « Précédente / Suivante » -->
+      <nav class="pager scan-cancel-row">
+        <button type="button" class="btn" data-act="cancel">✕ Annuler</button>
+      </nav>
+      <!-- Pendant la vérification : « Recommencer » reprend la photo de ce scan -->
+      <nav class="pager scan-retake-row">
+        <button type="button" class="btn" data-act="retake">↻ Recommencer</button>
+      </nav>
+      </div>
 
-      <section class="scan-net-wrap">
-        <h4>Couleurs lues</h4>
-        <p class="muted small">Une case est fausse ? Choisis une couleur, puis touche les cases à corriger.
-        Sans photo, tu peux aussi tout remplir à la main.</p>
+      <!-- Vérification : une étape à part, affichée une fois tous les scans validés -->
+      <section class="scan-net-wrap learn-page" hidden>
+        <div class="page-step scan-title-row">
+          <h3>Couleurs lues</h3>
+        </div>
+        <p class="muted small">Une case est fausse ? Choisis une couleur, puis touche les cases à corriger.</p>
         <div class="scan-palette" role="group" aria-label="Couleur à poser"></div>
         <div class="scan-net scan-net-edit"></div>
         <div class="scan-orient" hidden></div>
         <ul class="scan-status"></ul>
-        <div class="step-tools">
+        <div class="step-tools scan-confirm-tools">
+          <button type="button" class="btn small" data-act="back-shots">‹ Revoir les scans</button>
           <button type="button" class="btn small" data-act="clear">🗑️ Recommencer</button>
-          <button type="button" class="btn small primary" data-act="load">🧊 Charger sur le cube 3D</button>
         </div>
+        <button type="button" class="btn primary scan-load" data-act="load">🧊 Charger sur le cube 3D</button>
       </section>
     </div>
 
@@ -341,56 +348,43 @@ function mountScan(panel, app) {
 
   function showStage(stage) {
     // stage : 'sources' | 'camera' | 'adjust'
+    editEl.dataset.stage = stage;
     sourcesEl.hidden = stage !== 'sources';
     cameraEl.hidden = stage !== 'camera';
     adjustEl.hidden = stage !== 'adjust';
+    // Pendant la prise de vue et la vérification, la consigne remplace le titre du Scanner
+    $('.scan-head h2').textContent = {
+      camera: 'Prise de photos',
+      adjust: 'Vérification',
+    }[stage] || 'Scanner un Rubik\'s Cube';
   }
 
   function renderShot() {
     const shot = currentShot();
     const total = shots().length;
-    $('.step-num').textContent = String(state.current + 1);
     $('.scan-face-title').textContent = shot.title;
     $('.scan-hold').innerHTML = shot.hold;
     drawSilhouette($('.scan-illus'), shot);
     const live = $('.live');
     const done = state.captured.has(state.current);
     live.classList.toggle('ok', done);
-    live.textContent = done ? '✔ Photographiée' : '📷 À photographier';
-    $('.pager-label').textContent = `Photo ${state.current + 1} / ${total}`;
+    live.textContent = '✔ Photographiée';
+    live.hidden = !done;
+    $('.pager-label').textContent = `Scan ${state.current + 1} / ${total}`;
     $('[data-page="-1"]').disabled = state.current === 0;
-    $('[data-page="1"]').disabled = state.current === total - 1;
+    // On passe à l'étape suivante seulement après avoir validé ce scan ;
+    // après le dernier scan, « Suivante » mène à la vérification des couleurs.
+    $('[data-page="1"]').disabled = !state.captured.has(state.current)
+      || (state.current === total - 1 && state.captured.size < total);
 
     const iso = shot.kind === 'iso';
-    $('.scan-camera-tip').innerHTML = `<b>Aligne ton cube sur la silhouette</b> : ${iso
-      ? 'le coin du cube au centre, chaque face sur sa couleur.'
-      : 'la face remplit le carré, la couleur du haut au-dessus.'} Évite les reflets et les ombres.`;
     $('.scan-adjust-tip').textContent = iso
-      ? 'La grille s\'est calée toute seule : vérifie que chaque rond tombe au milieu d\'une case. Sinon, fais glisser les poignées sur les coins du cube (l\'orange sur le coin le plus proche).'
+      ? 'Ajuste la silhouette sur le cube : chaque rond tombe au milieu d\'une case.'
       : 'Fais glisser la grille sur la face, chaque rond au milieu d\'une case.';
     drawSilhouette(cameraEl.querySelector('.scan-silhouette'), shot, { mask: true });
     frameEl.hidden = iso;
     isoEl.hidden = !iso;
     $('.scan-size').hidden = iso;
-
-    renderDots();
-  }
-
-  function renderDots() {
-    const dots = $('.scan-faces');
-    dots.innerHTML = '';
-    if (!state.method) return;
-    shots().forEach((shot, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'step-dot scan-dot' + (i === state.current ? ' active' : '') + (state.captured.has(i) ? ' done' : '');
-      btn.dataset.c = shotFaces(shot)[0];
-      btn.textContent = state.captured.has(i) ? '✔' : String(i + 1);
-      btn.title = shot.title;
-      btn.setAttribute('aria-label', btn.title);
-      btn.addEventListener('click', () => goTo(i));
-      dots.appendChild(btn);
-    });
   }
 
   function renderPalette() {
@@ -415,7 +409,7 @@ function mountScan(panel, app) {
   function renderNet() {
     buildNet($('.scan-net-edit'), (key) => state.facelets.get(key), {
       onPaint: paint,
-      highlight: currentShot() ? shotFaces(currentShot()) : [],
+      highlight: !state.confirm && currentShot() ? shotFaces(currentShot()) : [],
     });
     renderStatus();
   }
@@ -452,12 +446,19 @@ function mountScan(panel, app) {
     resultEl.hidden = !state.loaded;
     document.body.classList.toggle('scan-editing', !state.loaded);
     document.body.classList.toggle('scan-asking', !state.method);
-    renderDots();
+    document.body.classList.toggle('scan-shooting', Boolean(state.method) && !state.loaded);
+    renderView();
     if (state.method && !state.loaded) {
       renderShot();
       renderPalette();
       renderNet();
     }
+  }
+
+  /** Une étape à la fois : le scan en cours, ou la vérification des couleurs. */
+  function renderView() {
+    $('.scan-shots').hidden = state.confirm;
+    $('.scan-net-wrap').hidden = !state.confirm;
   }
 
   function goTo(index) {
@@ -466,8 +467,19 @@ function mountScan(panel, app) {
     photo = null;
     showStage('sources');
     state.current = index;
+    state.confirm = false;
+    renderView();
     renderShot();
     renderNet();
+  }
+
+  function showConfirm() {
+    stopCamera();
+    photo = null;
+    state.confirm = true;
+    renderView();
+    renderNet();
+    window.scrollTo(0, 0);
   }
 
   function paint(key) {
@@ -481,7 +493,10 @@ function mountScan(panel, app) {
   }
 
   $('[data-page="-1"]').addEventListener('click', () => goTo(state.current - 1));
-  $('[data-page="1"]').addEventListener('click', () => goTo(state.current + 1));
+  $('[data-page="1"]').addEventListener('click', () => {
+    if (state.current === shots().length - 1) showConfirm();
+    else goTo(state.current + 1);
+  });
 
   // ------------------------------------------------- Grille isométrique (SVG)
 
@@ -589,13 +604,13 @@ function mountScan(panel, app) {
     // La vidéo remplit un carré (object-fit: cover) : on retrouve le carré visible dans l'image
     const k = Math.max(box.width / vw, box.height / vh);
     const shown = Math.min(box.width, box.height) / k; // côté du carré affiché, en pixels vidéo
-    const ratio = Math.min(1, MAX_SIDE / Math.max(vw, vh));
-    canvas.width = Math.round(vw * ratio);
-    canvas.height = Math.round(vh * ratio);
-    ctx().drawImage(video, 0, 0, canvas.width, canvas.height);
+    // On ne garde que ce carré : la photo a exactement le cadrage de la vidéo
+    const side = Math.round(Math.min(shown, MAX_SIDE));
+    canvas.width = side;
+    canvas.height = side;
+    ctx().drawImage(video, (vw - shown) / 2, (vh - shown) / 2, shown, shown, 0, 0, side, side);
     stopCamera();
-    const side = shown * ratio;
-    startAdjust((canvas.width - side) / 2, (canvas.height - side) / 2, side);
+    startAdjust(0, 0, side);
   }
 
   // ---------------------------------------------------- Photo importée
@@ -714,7 +729,7 @@ function mountScan(panel, app) {
     if (next >= 0) state.current = next;
     renderShot();
     renderNet();
-    if (next < 0) app.toast('📷 Toutes les photos sont lues : vérifie les couleurs');
+    if (next < 0) showConfirm();
   }
 
   // ---------------------------------------------------- Chargement / solution
@@ -778,6 +793,15 @@ function mountScan(panel, app) {
         showStage('sources');
       },
       use: useShot,
+      retake: () => {
+        // Retour à la prise de vue du même scan (pas au début du Scanner)
+        photo = null;
+        if (hasCamera) startCamera();
+        else {
+          showStage('sources');
+          fileInputs[0].click();
+        }
+      },
       clear: () => {
         stopCamera();
         photo = null;
@@ -794,6 +818,7 @@ function mountScan(panel, app) {
         renderNet();
       },
       load: loadOnCube,
+      'back-shots': () => goTo(shots().length - 1),
       learn: () => app.setMode('learn'),
       play: () => {
         // Depuis l'état actuel du cube 3D (on a pu le tourner entre-temps)
@@ -831,7 +856,7 @@ function mountScan(panel, app) {
 
   return () => {
     stopCamera();
-    document.body.classList.remove('scan-editing', 'scan-asking');
+    document.body.classList.remove('scan-editing', 'scan-asking', 'scan-shooting');
   };
 }
 

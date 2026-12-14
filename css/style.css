@@ -565,16 +565,6 @@ body.scan-editing .stage-col { display: none; }
 body.scan-editing .layout { display: block; max-width: 820px; }
 body.scan-editing .panel { position: static; max-height: none; }
 
-/* Pastilles des faces : chacune a la couleur de son centre */
-.scan-dot { border-width: 2px; }
-.scan-dot[data-c="U"] { background: var(--c-U); }
-.scan-dot[data-c="D"] { background: var(--c-D); }
-.scan-dot[data-c="F"] { background: var(--c-F); }
-.scan-dot[data-c="B"] { background: var(--c-B); }
-.scan-dot[data-c="R"] { background: var(--c-R); }
-.scan-dot[data-c="L"] { background: var(--c-L); }
-.scan-dot.done { color: #111; text-shadow: 0 0 3px #fff; }
-
 .scan-sources .btn { flex: 1 1 0; text-align: center; cursor: pointer; }
 .scan-file { display: inline-block; }
 
@@ -589,7 +579,31 @@ body.scan-editing .panel { position: static; max-height: none; }
   touch-action: none;
 }
 
-.scan-viewport { aspect-ratio: 1; max-width: 420px; margin-inline: auto; }
+/* Caméra et photo à vérifier : le même carré, au même endroit */
+.scan-viewport, .scan-photo { width: 100%; max-width: 420px; margin-inline: auto; }
+.scan-viewport { aspect-ratio: 1; } /* la photo prise reprend ce carré : même taille à l'écran */
+.scan-tip-space { min-height: 3.4em; margin: 0 0 8px; text-align: center; }
+/* Avant la photo (tous écrans) : le dessin du cube en grand, centré au-dessus de la consigne */
+.scan-edit[data-stage="sources"] .scan-hold-wrap {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+.scan-edit[data-stage="sources"] .scan-illus { width: 260px; height: 260px; }
+
+/* Prise de vue et vérification : seulement l'image (le titre du scan et la consigne sont masqués) ;
+   « Annuler » remplace la navigation entre les scans */
+.scan-edit[data-stage="camera"] .scan-title-row,
+.scan-edit[data-stage="camera"] .scan-hold-wrap,
+.scan-edit[data-stage="adjust"] .scan-title-row,
+.scan-edit[data-stage="adjust"] .scan-hold-wrap,
+.scan-edit[data-stage="camera"] .pager:not(.scan-cancel-row),
+.scan-edit[data-stage="adjust"] .pager:not(.scan-retake-row),
+.scan-edit:not([data-stage="camera"]) .scan-cancel-row,
+.scan-edit:not([data-stage="adjust"]) .scan-retake-row { display: none; }
+.scan-cancel-row .btn, .scan-retake-row .btn { flex: 1; }
 .scan-viewport video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scan-photo canvas { display: block; width: 100%; height: auto; }
 
@@ -620,7 +634,9 @@ body.scan-editing .panel { position: static; max-height: none; }
 .scan-size { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .scan-size input { flex: 1; }
 
-.scan-net-wrap { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 4px; }
+.scan-net-wrap .scan-net-edit { margin-top: 4px; }
+.scan-confirm-tools .btn { flex: 1 1 0; }
+.scan-load { width: 100%; }
 
 /* Palette : la couleur à poser */
 .scan-palette { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
@@ -689,11 +705,15 @@ body.scan-editing .panel { position: static; max-height: none; }
 .scan-iso .iso-grid { stroke: rgba(255, 255, 255, 0.6); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .scan-iso .iso-dot { fill: none; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .scan-iso .iso-hit { fill: transparent; cursor: grab; }
-.scan-iso .iso-handle { fill: var(--accent); stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
-.scan-iso .iso-handle.center { fill: var(--warn); }
+.scan-iso .iso-handle { fill: #fff; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+/* Coin le plus proche : en bleu */
+.scan-iso .iso-handle.center { fill: var(--accent); stroke: #fff; }
 
 /* Silhouette du cube : petite illustration de la consigne, et repère dans la caméra */
-.scan-hold-wrap { display: flex; align-items: center; gap: 12px; }
+/* Titre du scan centré ; le badge « ✔ Photographiée » passe dessous */
+.scan-title-row { justify-content: center; flex-wrap: wrap; text-align: center; }
+.scan-title-row h3 { flex-basis: 100%; }
+.scan-hold-wrap { display: flex; align-items: center; gap: 12px; padding: 0; border-left: none; background: none; }
 .scan-hold-wrap .scan-hold { margin: 0; }
 .scan-illus { flex: none; width: 88px; height: 88px; }
 .scan-silhouette { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -704,9 +724,12 @@ body.scan-editing .panel { position: static; max-height: none; }
 .sil-outline { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 8 5; vector-effect: non-scaling-stroke; }
 .scan-illus .sil-outline { stroke: var(--text); stroke-dasharray: none; stroke-width: 1.5; }
 .scan-illus .sil-grid { stroke: var(--muted); }
+/* Dessin d'exemple : faces sans couleur (fond de la carte), seuls les centres sont colorés */
+.scan-illus .sil-face { fill: var(--card) !important; fill-opacity: 1 !important; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.scan-illus .sil-center { stroke: var(--text); stroke-width: 1.2; }
+.scan-illus .sil-above { display: none; }
 
 .learn-page .step-tools .btn.scan-take { flex: 2 1 0; padding: 10px; font-size: 0.95rem; }
-.learn-page .step-tools .btn.scan-shoot { flex: 2 1 0; padding: 12px; font-size: 1rem; }
 
 /* Question : patron de référence et couleurs opposées */
 .scan-net-ref { max-width: 300px; }
@@ -859,7 +882,7 @@ body[data-mode="about"] .panel { position: static; max-height: none; }
 
 /* Mobile : la caméra prend toute la largeur pour bien aligner le cube */
 @media (max-width: 700px) {
-  .scan-viewport { max-width: none; }
+  .scan-viewport, .scan-photo { max-width: none; }
   /* Le titre du Scanner reste visible (celui d'Apprendre est masqué sur mobile) */
   .scan-head { flex-wrap: wrap; gap: 8px; }
   .scan-head h2 { display: block; width: 100%; text-align: center; }
@@ -885,4 +908,33 @@ body[data-mode="about"] .panel { position: static; max-height: none; }
     max-width: none;
     margin: auto;
   }
+  /* Photos : l'étape occupe toute la hauteur de l'écran */
+  body.scan-shooting .layout { display: flex; flex-direction: column; min-height: calc(100dvh - 67px); }
+  body.scan-shooting .panel { flex: 1; display: flex; flex-direction: column; }
+  body.scan-shooting .scan-edit:not([hidden]),
+  body.scan-shooting .scan-shots:not([hidden]),
+  body.scan-shooting .scan-net-wrap:not([hidden]),
+  body.scan-shooting .scan-edit .learn-page { flex: 1; display: flex; flex-direction: column; }
+  /* Vérification : le patron au milieu, les boutons en bas */
+  body.scan-shooting .scan-net-wrap .scan-net-edit { margin: auto 0; width: 100%; }
+  body.scan-shooting .scan-load { padding-top: 12px; padding-bottom: 12px; }
+  /* Avant la photo : le dessin aussi grand que la place le permet */
+  .scan-edit[data-stage="sources"] .scan-hold-wrap { flex: 1; }
+  .scan-edit[data-stage="sources"] .scan-illus {
+    width: min(80vw, calc(100dvh - 420px));
+    height: min(80vw, calc(100dvh - 420px));
+  }
+  .scan-edit .scan-take { padding-top: 12px; padding-bottom: 12px; }
+  /* Prise de vue et vérification : la consigne (ou sa place vide) puis le même carré,
+     centrés dans la place disponible ; le bouton principal en bas */
+  body.scan-shooting .scan-camera:not([hidden]),
+  body.scan-shooting .scan-adjust:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+  body.scan-shooting .scan-tip-space { margin-top: auto; }
+  body.scan-shooting .scan-camera .scan-viewport,
+  body.scan-shooting .scan-adjust .scan-photo {
+    width: min(100%, calc(100dvh - 340px));
+    margin: 0 auto auto;
+  }
+  body.scan-shooting .scan-camera .step-tools,
+  body.scan-shooting .scan-adjust .step-tools { margin-top: 12px; }
 }

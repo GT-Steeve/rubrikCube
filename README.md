@@ -5,7 +5,7 @@
 <h1 align="center">rubrikCube</h1>
 
 <p align="center">
-  <strong>Version v0.01.0</strong> · HTML / CSS / JS · Licence MIT
+  <strong>Version v0.01.1</strong> · HTML / CSS / JS · Licence MIT
 </p>
 
 Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
@@ -87,8 +87,11 @@ Résoudre **son vrai cube** à partir de photos :
 1. **« Ton Rubik's Cube ressemble-t-il à ceci ? »** : un patron où seuls les **centres** sont colorés, aux couleurs habituelles (centres opposés : blanc ↔ jaune, bleu ↔ vert, rouge ↔ orange).
    - **Oui** → **2 photos en vue isométrique** (un coin vers l'objectif, 3 faces par photo) : blanc en haut / vert à gauche / rouge à droite, puis jaune en haut / orange à gauche / bleu à droite.
    - **Non** → 6 photos, une par face.
-2. **📷 Prendre une photo** : la caméra affiche une **silhouette du cube** (hexagone isométrique, ou carré pour une face) avec la couleur attendue de chaque face ; on aligne son cube dessus. On peut aussi 🖼️ **importer** une photo. La silhouette a la forme d'un vrai cube vu au téléphone (en perspective, un peu au-dessus). Après la photo, la grille **se cale toute seule** sur le cube (les ronds sur les cases, les lignes sur le plastique noir). Si besoin, on corrige avec 7 poignées : le coin proche et les 6 coins du contour (ou un carré pour une face).
-3. Les couleurs lues s'affichent sur le **patron** : on corrige une case d'un toucher (on peut aussi tout saisir à la main).
+2. Pour chaque scan, trois écrans de la hauteur de l'écran, le bouton principal toujours au même endroit :
+   - **explication** : un dessin du cube (seuls les centres en couleur) à reproduire, puis **📷 Prendre la photo** ;
+   - **prise de photos** : la caméra affiche une **silhouette du cube** (hexagone isométrique, ou carré pour une face) ; on aligne son cube dessus, puis **📸 Capturer** ;
+   - **vérification** : la photo (exactement le carré vu dans la caméra) avec la grille qui **se cale toute seule** sur le cube. Si besoin, on corrige avec 7 poignées (le coin le plus proche en bleu). **✔ Valider** passe au scan suivant, **↻ Recommencer** reprend la photo.
+3. Une fois tous les scans validés, l'étape **Couleurs lues** affiche le patron : on corrige une case d'un toucher.
 4. L'état est **vérifié** (9 cases par couleur, pièces existantes, coins tournés, arêtes retournées, parité), puis chargé sur le cube 3D.
 5. On le résout avec les outils existants : **étape par étape** dans le mode Apprendre (Aide, Démonstration), ou **toute la solution** dans le lecteur pas à pas.
 
@@ -190,6 +193,7 @@ On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la
 
 | Version | Contenu |
 |---------|---------|
+| **v0.01.1** | **Prise de photos du Scanner terminée** : chaque étape (explication, prise de photos, vérification, couleurs lues) occupe la hauteur de l'écran, boutons **📷 Prendre la photo → 📸 Capturer → ✔ Valider** au même endroit, caméra et photo de même taille (la photo garde le carré vu dans la caméra), dessin d'exemple neutre avec les centres en couleur, **↻ Recommencer** pour refaire la photo, passage au scan suivant seulement après validation. Bouton Importer retiré. |
 | **v0.01.0** | **Scanner** en premier dans le menu. Écran de départ simplifié : titre « Scanner un Rubik's Cube » visible sur mobile, patron puis question, boutons **Oui / Non** côte à côte ; sur mobile, l'écran occupe toute la hauteur et le patron est **debout**. Le projet s'ouvre **par double-clic** sur `index.html` (scripts classiques au lieu des modules ES, plus besoin de serveur local). |
 | **v0.00.4** | Nouvel onglet **Scanner** : on photographie un vrai cube pour le résoudre. Si les centres sont dans la disposition habituelle (blanc/jaune, bleu/vert, rouge/orange), **2 photos isométriques** suffisent, sinon une photo par face. Caméra mobile avec **silhouette** du cube, grille en perspective qui se cale toute seule (7 poignées pour ajuster), correction des cases sur le patron, vérification que le cube est possible, puis résolution étape par étape avec les outils d'Apprendre. |
 | **v0.00.3** | Mode **Figures** aux couleurs d'Apprendre : une figure par page, pastilles, **Aide** (flèches, mauvais mouvement à défaire), **Démonstration** (minuteur de 10 s) et **Revenir** (cube résolu), badge « Réalisée » en direct. Le cube n'est plus affiché sur la page **À propos**. |
