@@ -635,7 +635,7 @@ body.scan-editing .panel { position: static; max-height: none; }
 .scan-size input { flex: 1; }
 
 .scan-net-wrap .scan-net-edit { margin-top: 4px; }
-.scan-confirm-tools .btn { flex: 1 1 0; }
+.scan-confirm-tools .btn { flex: 1 1 0; } /* Recommencer : toute la largeur */
 .scan-load { width: 100%; }
 
 /* Palette : la couleur à poser */
@@ -655,13 +655,15 @@ body.scan-editing .panel { position: static; max-height: none; }
                         D        */
 .scan-net {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Patron debout sur tous les écrans */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-areas:
-    ". U . ."
-    "L F R B"
-    ". D . .";
+    ". U ."
+    "L F R"
+    ". D ."
+    ". B .";
   gap: 6px;
-  max-width: 440px;
+  max-width: 330px;
   margin: 0 auto 12px;
 }
 .scan-net-face {
@@ -733,7 +735,35 @@ body.scan-editing .panel { position: static; max-height: none; }
 
 /* Question : patron de référence et couleurs opposées */
 .scan-net-ref { max-width: 300px; }
+.scan-net-edit + .scan-palette { margin-top: 4px; }
 span.scan-cell { display: block; cursor: default; }
+
+/* Correction : la case visée est encadrée, puis elle s'anime en changeant de couleur */
+.scan-net-edit .scan-cell:not(:disabled) { cursor: pointer; position: relative; transition: transform 0.12s; }
+@media (hover: hover) {
+  .scan-net-edit .scan-cell:not(:disabled):hover { outline: 2px solid var(--muted); outline-offset: 1px; z-index: 1; }
+}
+.scan-net-edit .scan-cell.selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  transform: scale(1.12);
+  z-index: 2;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent);
+  animation: cell-aim 1.1s ease-in-out infinite;
+}
+@keyframes cell-aim { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 12%, transparent); } }
+.scan-net-edit .scan-cell.changed { animation: cell-change 0.5s ease-out; z-index: 2; }
+@keyframes cell-change {
+  0% { transform: rotateY(90deg) scale(0.7); }
+  60% { transform: rotateY(0) scale(1.18); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent); }
+  100% { transform: none; box-shadow: none; }
+}
+/* Couleurs en attente tant qu'aucune case n'est choisie */
+.scan-palette.waiting .scan-swatch { opacity: 0.4; }
+.scan-palette .scan-swatch { transition: opacity 0.15s, transform 0.12s; }
+@media (prefers-reduced-motion: reduce) {
+  .scan-net-edit .scan-cell.selected, .scan-net-edit .scan-cell.changed { animation: none; }
+}
 .scan-cell.blank { background: #3a3f4b; } /* gris neutre : ne doit pas ressembler au blanc */
 .scan-question { margin: 4px 0 10px; text-align: center; }
 
@@ -748,7 +778,68 @@ span.scan-cell { display: block; cursor: default; }
 
 .scan-status, .scan-steps { list-style: none; padding: 0; margin: 0 0 12px; font-size: 0.9rem; }
 .scan-status li { margin-bottom: 4px; }
-.scan-status li.warn { color: var(--warn); }
+.scan-confirm-tip { text-align: center; margin-bottom: 4px; white-space: nowrap; } /* une seule ligne */
+@media (max-width: 359px) { .scan-confirm-tip { white-space: normal; } } /* très petits écrans : pas de débordement */
+.scan-palette { justify-content: center; }
+
+/* Anomalies détectées : titre avec une icône d'alerte rouge */
+.scan-issues {
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+.scan-issues-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--danger);
+}
+/* Titre « Anomalies détectées » : en rouge, suivi de l'icône d'alerte et du nombre */
+/* Titre « Anomalies détectées » : centré, en rouge */
+.scan-head h2.scan-title-alert { display: block; width: 100%; text-align: center; color: var(--danger); }
+/* « Caméra active » : visible tant que la caméra est allumée (pendant les scans) */
+.scan-cam-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.scan-cam-status::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  animation: cam-blink 1.4s ease-in-out infinite;
+}
+@keyframes cam-blink { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .scan-cam-status::before { animation: none; } }
+.scan-head .scan-cam-status { margin-inline: auto; }
+@media (min-width: 701px) { .scan-head .scan-cam-status { margin-inline: 0; } }
+
+/* « Messages d'erreur » : le nombre d'erreurs collé à droite */
+.scan-issues-count {
+  margin-left: auto;
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.8rem;
+  text-align: center;
+}
+.scan-issues .scan-status { margin: 0; padding-left: 18px; list-style: disc; }
+.scan-issues .scan-status li::marker { color: var(--danger); }
+.scan-ok { color: var(--ok); font-size: 0.9rem; margin: 4px 0 12px; }
 .scan-status li.ok, .scan-steps li.ok { color: var(--ok); }
 .scan-steps li { margin-bottom: 3px; }
 
@@ -896,18 +987,8 @@ body[data-mode="about"] .panel { position: static; max-height: none; }
   body.scan-asking .scan-ask .goal { margin-bottom: 0; }
   body.scan-asking .scan-yesno .btn { padding-top: 12px; padding-bottom: 12px; }
 
-  /* Patron debout (U / L F R / D / B) : le plus grand possible dans la place qui reste */
-  .scan-net-ref {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      ". U ."
-      "L F R"
-      ". D ."
-      ". B .";
-    width: min(100%, calc((100dvh - 340px) * 0.75));
-    max-width: none;
-    margin: auto;
-  }
+  /* Patron debout, le plus grand possible dans la place qui reste */
+  .scan-net-ref { width: min(100%, calc((100dvh - 340px) * 0.75)); max-width: none; margin: auto; }
   /* Photos : l'étape occupe toute la hauteur de l'écran */
   body.scan-shooting .layout { display: flex; flex-direction: column; min-height: calc(100dvh - 67px); }
   body.scan-shooting .panel { flex: 1; display: flex; flex-direction: column; }

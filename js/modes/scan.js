@@ -119,7 +119,6 @@ const state = {
   captured: new Set(), // index des photos prises
   colorMap: null, // face → vraie couleur, si le cube n'était pas tenu comme demandé
   current: 0, // photo affichée
-  brush: null, // couleur choisie pour retoucher
   confirm: false, // étape de vérification des couleurs lues (après tous les scans)
   loaded: false, // l'état a été chargé sur le cube 3D
 };
@@ -136,7 +135,6 @@ function resetState(method = null) {
   state.captured = new Set();
   state.colorMap = null;
   state.current = 0;
-  state.brush = null;
   state.confirm = false;
   state.loaded = false;
 }
@@ -172,16 +170,22 @@ function centerMismatch() {
   return detectCenterColors(centers);
 }
 
-/** Patron du cube (U au-dessus, L F R B, D au-dessous) en boutons. */
-function buildNet(container, colorOf, { onPaint = null, highlight = [] } = {}) {
+/**
+ * Patron du cube, debout : U en haut, puis L F R, D, et B tout en bas.
+ * Sous D, la face B se lit tête en bas : ses cases sont retournées (demi-tour).
+ */
+function buildNet(container, colorOf, { onPaint = null, highlight = [], selected = null, changed = null } = {}) {
   container.innerHTML = '';
   for (const face of SCAN_ORDER) {
     const grid = document.createElement('div');
     grid.className = `scan-net-face face-${face}` + (highlight.includes(face) ? ' current' : '');
-    faceKeys(face).forEach((key, i) => {
+    const keys = face === 'B' ? [...faceKeys(face)].reverse() : faceKeys(face);
+    keys.forEach((key, i) => {
       const cell = document.createElement(onPaint ? 'button' : 'span');
       const color = colorOf(key, face);
-      cell.className = 'scan-cell' + (i === 4 ? ' center' : '');
+      cell.className = 'scan-cell' + (i === 4 ? ' center' : '')
+        + (key === selected ? ' selected' : '') + (key === changed ? ' changed' : '');
+      cell.dataset.key = key;
       cell.dataset.c = color || '';
       // Patron de référence : les cases sans couleur restent neutres (pas de « ? »)
       if (!color && !onPaint) cell.classList.add('blank');
@@ -204,11 +208,14 @@ function mountScan(panel, app) {
   let stream = null; // flux de la caméra
   let photo = null; // { frame } (face) ou { handles } (iso) pendant le réglage de la grille
   let solution = null;
+  let issueCount = 0; // anomalies du patron (étape Couleurs détectées)
+  let selected = null; // case du patron choisie pour être corrigée
   const hasCamera = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   panel.innerHTML = `
     <header class="learn-head scan-head">
       <h2>Scanner un Rubik's Cube</h2>
+      <span class="scan-cam-status" role="status" hidden>Caméra active jusqu'à la fin du dernier scan</span>
     </header>
 
     <section class="scan-ask" hidden>
@@ -290,16 +297,20 @@ function mountScan(panel, app) {
 
       <!-- Vérification : une étape à part, affichée une fois tous les scans validés -->
       <section class="scan-net-wrap learn-page" hidden>
-        <div class="page-step scan-title-row">
-          <h3>Couleurs lues</h3>
-        </div>
-        <p class="muted small">Une case est fausse ? Choisis une couleur, puis touche les cases à corriger.</p>
-        <div class="scan-palette" role="group" aria-label="Couleur à poser"></div>
+        <p class="muted small scan-confirm-tip">Compare le patron à ton cube. Rectifie la couleur.</p>
         <div class="scan-net scan-net-edit"></div>
+        <div class="scan-palette" role="group" aria-label="Couleur à poser"></div>
         <div class="scan-orient" hidden></div>
-        <ul class="scan-status"></ul>
-        <div class="step-tools scan-confirm-tools">
-          <button type="button" class="btn small" data-act="back-shots">‹ Revoir les scans</button>
+        <section class="scan-issues" hidden>
+          <h3 class="scan-issues-title">
+            Messages d'erreur
+            <span class="scan-issues-count"></span>
+          </h3>
+          <ul class="scan-status"></ul>
+        </section>
+        <p class="scan-ok" hidden>✔ Le cube est possible : tu peux le charger.</p>
+        <!-- Masqué pour l'instant : garder ou non « Recommencer » ici est à décider -->
+        <div class="step-tools scan-confirm-tools" hidden>
           <button type="button" class="btn small" data-act="clear">🗑️ Recommencer</button>
         </div>
         <button type="button" class="btn primary scan-load" data-act="load">🧊 Charger sur le cube 3D</button>
@@ -352,11 +363,21 @@ function mountScan(panel, app) {
     sourcesEl.hidden = stage !== 'sources';
     cameraEl.hidden = stage !== 'camera';
     adjustEl.hidden = stage !== 'adjust';
-    // Pendant la prise de vue et la vérification, la consigne remplace le titre du Scanner
-    $('.scan-head h2').textContent = {
-      camera: 'Prise de photos',
-      adjust: 'Vérification',
-    }[stage] || 'Scanner un Rubik\'s Cube';
+    renderTitle();
+  }
+
+  /** Le titre du panneau dit l'étape en cours. */
+  function renderTitle() {
+    const h2 = $('.scan-head h2');
+    let title = 'Scanner un Rubik\'s Cube';
+    if (state.method && !state.loaded) {
+      if (state.confirm) title = 'Couleurs détectées';
+      else title = { camera: 'Prise de photos', adjust: 'Vérification' }[editEl.dataset.stage] || title;
+    }
+    // Couleurs détectées avec des anomalies : le titre le signale en rouge
+    const alert = state.method && !state.loaded && state.confirm && issueCount > 0;
+    h2.classList.toggle('scan-title-alert', alert);
+    h2.textContent = alert ? 'Anomalies détectées' : title;
   }
 
   function renderShot() {
@@ -387,44 +408,50 @@ function mountScan(panel, app) {
     $('.scan-size').hidden = iso;
   }
 
+  /** Couleurs : actives une fois une case choisie ; la couleur actuelle de la case est marquée. */
   function renderPalette() {
     const pal = $('.scan-palette');
     pal.innerHTML = '';
+    pal.classList.toggle('waiting', !selected);
+    const current = selected ? state.facelets.get(selected) : null;
     for (const c of SCAN_ORDER) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'scan-swatch' + (state.brush === c ? ' active' : '');
+      btn.className = 'scan-swatch' + (current === c ? ' active' : '');
       btn.dataset.c = c;
       btn.title = COLOR_NAMES[c];
-      btn.setAttribute('aria-label', `Poser du ${COLOR_NAMES[c]}`);
-      btn.setAttribute('aria-pressed', String(state.brush === c));
-      btn.addEventListener('click', () => {
-        state.brush = state.brush === c ? null : c;
-        renderPalette();
-      });
+      btn.setAttribute('aria-label', `Mettre la case en ${COLOR_NAMES[c]}`);
+      btn.setAttribute('aria-pressed', String(current === c));
+      btn.addEventListener('click', () => applyColor(c));
       pal.appendChild(btn);
     }
   }
 
-  function renderNet() {
+  function renderNet({ changed = null } = {}) {
     buildNet($('.scan-net-edit'), (key) => state.facelets.get(key), {
-      onPaint: paint,
+      onPaint: selectCell,
       highlight: !state.confirm && currentShot() ? shotFaces(currentShot()) : [],
+      selected,
+      changed,
     });
     renderStatus();
   }
 
   function renderStatus() {
     const result = analyze(state.facelets);
+    // Anomalies : une section à part, signalée par une icône rouge
     const list = $('.scan-status');
     list.innerHTML = '';
-    const lines = result.ok ? ['✔ Le cube est possible : tu peux le charger.'] : result.errors;
-    for (const text of lines) {
+    for (const text of result.ok ? [] : result.errors) {
       const li = document.createElement('li');
       li.textContent = text;
-      li.className = result.ok ? 'ok' : 'warn';
       list.appendChild(li);
     }
+    $('.scan-issues').hidden = result.ok;
+    $('.scan-ok').hidden = !result.ok;
+    issueCount = result.ok ? 0 : result.errors.length;
+    $('.scan-issues-count').textContent = String(issueCount);
+    renderTitle();
     $('[data-act="load"]').disabled = !result.ok;
 
     // Cube tenu autrement que demandé ?
@@ -459,12 +486,12 @@ function mountScan(panel, app) {
   function renderView() {
     $('.scan-shots').hidden = state.confirm;
     $('.scan-net-wrap').hidden = !state.confirm;
+    renderTitle();
   }
 
   function goTo(index) {
     if (index < 0 || index >= shots().length) return;
-    stopCamera();
-    photo = null;
+    photo = null; // la caméra reste allumée d'un scan à l'autre
     showStage('sources');
     state.current = index;
     state.confirm = false;
@@ -474,7 +501,8 @@ function mountScan(panel, app) {
   }
 
   function showConfirm() {
-    stopCamera();
+    stopCamera(); // tous les scans sont validés : on éteint la caméra
+    selected = null;
     photo = null;
     state.confirm = true;
     renderView();
@@ -482,14 +510,28 @@ function mountScan(panel, app) {
     window.scrollTo(0, 0);
   }
 
-  function paint(key) {
-    if (!state.brush) {
-      app.toast('Choisis d\'abord une couleur au-dessus du patron');
+  // Correction d'une case : 1) toucher la case (elle est encadrée), 2) toucher la bonne couleur.
+  function selectCell(key) {
+    selected = selected === key ? null : key;
+    panel.querySelectorAll('.scan-net-edit .scan-cell').forEach((cell) => {
+      cell.classList.toggle('selected', cell.dataset.key === selected);
+    });
+    renderPalette();
+  }
+
+  function applyColor(c) {
+    if (!selected) {
+      app.toast('Touche d\'abord la case à corriger sur le patron');
       return;
     }
-    state.facelets.set(key, state.brush);
-    state.manual.add(key);
-    renderNet();
+    const key = selected;
+    selected = null;
+    if (state.facelets.get(key) !== c) {
+      state.facelets.set(key, c);
+      state.manual.add(key);
+    }
+    renderNet({ changed: key }); // la case change de couleur avec une petite animation
+    renderPalette();
   }
 
   $('[data-page="-1"]').addEventListener('click', () => goTo(state.current - 1));
@@ -562,15 +604,30 @@ function mountScan(panel, app) {
 
   // -------------------------------------------------------------- Caméra
 
+  /**
+   * Éteint la caméra. Elle reste allumée pendant toute la série de scans
+   * (une seule demande d'autorisation) et s'éteint à la fin, ou en quittant le Scanner.
+   */
   function stopCamera() {
     if (stream) {
       for (const track of stream.getTracks()) track.stop();
       stream = null;
     }
     video.srcObject = null;
+    $('.scan-cam-status').hidden = true;
   }
 
   async function startCamera() {
+    // Caméra déjà allumée (scan suivant, « Recommencer ») : on la réaffiche, sans redemander l'accès
+    if (stream && stream.getTracks().some((t) => t.readyState === 'live')) {
+      showStage('camera');
+      try {
+        await video.play();
+      } catch {
+        // l'attribut autoplay prendra le relais
+      }
+      return;
+    }
     try {
       stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
@@ -584,6 +641,7 @@ function mountScan(panel, app) {
       return;
     }
     video.srcObject = stream;
+    $('.scan-cam-status').hidden = false;
     showStage('camera');
     try {
       await video.play(); // iPhone : la lecture doit être lancée explicitement
@@ -609,7 +667,7 @@ function mountScan(panel, app) {
     canvas.width = side;
     canvas.height = side;
     ctx().drawImage(video, (vw - shown) / 2, (vh - shown) / 2, shown, shown, 0, 0, side, side);
-    stopCamera();
+    video.pause(); // la caméra reste allumée : « Recommencer » et le scan suivant la rouvrent sans nouvelle autorisation
     startAdjust(0, 0, side);
   }
 
@@ -788,7 +846,7 @@ function mountScan(panel, app) {
       camera: startCamera,
       shoot,
       cancel: () => {
-        stopCamera();
+        video.pause();
         photo = null;
         showStage('sources');
       },
@@ -818,7 +876,6 @@ function mountScan(panel, app) {
         renderNet();
       },
       load: loadOnCube,
-      'back-shots': () => goTo(shots().length - 1),
       learn: () => app.setMode('learn'),
       play: () => {
         // Depuis l'état actuel du cube 3D (on a pu le tourner entre-temps)
