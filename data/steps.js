@@ -1,6 +1,7 @@
 /**
  * steps.js
- * Les 7 étapes de la méthode débutant (couche par couche) et leur objectif.
+ * Les 7 étapes de la méthode débutant (couche par couche) et leur objectif (court).
+ * Le résultat attendu de chaque étape est montré par le bouton « Aperçu » (mode Apprendre).
  * La résolution de chaque étape (Aide, Démonstration) est dans js/solver.js.
  *
  * Couleurs : U = blanc, D = jaune, F = vert, B = bleu, R = rouge, L = orange.
@@ -13,37 +14,37 @@ const STEPS = [
   {
     id: 'croix',
     title: 'La croix blanche',
-    goal: "Former une croix blanche sur une face, chaque arête étant alignée avec le centre de la face voisine.",
+    goal: 'Former une croix blanche',
   },
   {
     id: 'coins-blancs',
     title: 'Les coins blancs',
-    goal: 'Compléter la face blanche ET la première couronne (les bandes de couleur autour).',
+    goal: 'Compléter la face blanche',
   },
   {
     id: 'deuxieme-couronne',
     title: 'La deuxième couronne',
-    goal: 'Placer les 4 arêtes de la couronne du milieu.',
+    goal: 'Placer les arêtes du milieu',
   },
   {
     id: 'croix-jaune',
     title: 'La croix jaune',
-    goal: 'Former une croix jaune sur la face opposée au blanc (les côtés ne comptent pas encore).',
+    goal: 'Former une croix jaune',
   },
   {
     id: 'face-jaune',
     title: 'La face jaune',
-    goal: 'Rendre toute la face jaune.',
+    goal: 'Rendre la face jaune',
   },
   {
     id: 'coins-jaunes',
     title: 'Placer les coins jaunes',
-    goal: 'Mettre les 4 coins jaunes à leur bonne position.',
+    goal: 'Placer les coins jaunes',
   },
   {
     id: 'aretes-jaunes',
     title: 'Placer les arêtes jaunes',
-    goal: 'Placer les dernières arêtes : le cube est terminé !',
+    goal: 'Placer les arêtes jaunes',
   },
 ];
 

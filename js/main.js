@@ -235,9 +235,12 @@ const MODES = { learn: mountLearn, patterns: mountPatterns, scan: mountScan, abo
 $('#app-version').textContent = VERSION;
 $('#repo-link').href = REPO_URL;
 let unmount = null;
+let currentMode = null;
 
 function setMode(name) {
   if (!MODES[name]) name = 'learn';
+  const previous = currentMode;
+  currentMode = name;
   if (unmount) unmount();
   app.guide.stop();
   player.clear();
@@ -253,6 +256,12 @@ function setMode(name) {
   panel.scrollTop = 0;
   unmount = MODES[name](panel, app) || null;
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+
+  // Apprendre part toujours d'un cube mélangé : on mélange s'il est résolu ou s'il
+  // montre une figure. Un cube scanné (mode Scanner) est gardé tel quel.
+  if (name === 'learn' && previous !== null && (previous === 'patterns' || app.model.isSolved())) {
+    app.scramble({ instant: true });
+  }
 }
 
 document.querySelectorAll('.tab').forEach((tab) => {

@@ -5,7 +5,7 @@
 <h1 align="center">rubrikCube</h1>
 
 <p align="center">
-  <strong>Version v0.01.2</strong> · HTML / CSS / JS · Licence MIT
+  <strong>Version v0.02.0</strong> · HTML / CSS / JS · Licence MIT
 </p>
 
 Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
@@ -49,13 +49,13 @@ La méthode débutant en 7 étapes :
 | 6 | Coins jaunes | Mettre les 4 coins jaunes à leur place |
 | 7 | Arêtes jaunes | Placer les dernières arêtes : cube résolu 🎉 |
 
-Chaque étape tient sur un seul écran, à côté du cube : son **titre**, son **objectif** et trois boutons. Les 7 pastilles et « Précédent / Suivant » passent d'une étape à l'autre. Le bouton **Suivant reste gris tant que l'étape n'est pas réussie** sur le cube (pastille ✔). Un nouveau mélange ramène à l'étape 1.
+Chaque étape tient sur un seul écran, à côté du cube : son **titre**, « **Étape X / 7** », un **objectif** court et trois boutons. En arrivant dans Apprendre, le cube est **mélangé** (sauf s'il vient d'être scanné). Dès qu'une étape est réussie sur le cube, on **passe tout seul à la suivante**. Un nouveau mélange ramène à l'étape 1.
 
 | Bouton | Effet |
 |--------|-------|
-| 🧭 **Aide** | Surligne la couche à tourner et pose des **flèches** sur ses stickers (↻ / ↺ au centre de la face). On fait le mouvement soi-même, l'aide passe au suivant… jusqu'à la fin de l'étape. En cas d'erreur, la solution est recalculée depuis le nouvel état. |
-| ↶ **Revenir** | À tout instant, remet le cube **exactement comme au début de l'étape** (mêmes faces, même orientation), avec un fondu. Chaque étape garde son propre point de départ. |
-| ▶ **Démonstration** | Le cube fait l'étape tout seul, avec les flèches avant chaque mouvement. Puis une **barre de minuteur de 10 s** se vide et le cube revient au début de l'étape. Pendant ce temps, seul « Revenir » est actif (la vue reste orientable). Une démonstration **ne valide pas** l'étape. |
+| **Pas à pas** | Surligne la couche à tourner et pose des **flèches** sur ses stickers (↻ / ↺ au centre de la face). On fait le mouvement soi-même sur le cube 3D, ou avec les boutons **‹ Revenir** (défait le dernier mouvement) et **Suivant ›** (fait le mouvement indiqué). **✕ Arrêter** quitte le pas à pas. En cas d'erreur, la solution est recalculée depuis le nouvel état. |
+| **Aperçu** | Ouvre une fenêtre avec le **patron du cube attendu** à la fin de l'étape : les cases de l'étape sont mises en avant, celles des étapes précédentes atténuées. |
+| **Démo** | Le cube fait l'étape tout seul, avec les flèches avant chaque mouvement. **⏸ Pause / ▶ Reprendre** et **✕ Arrêter** pour l'interrompre. À la fin, une **barre de minuteur de 10 s** se vide et le cube revient au début de l'étape. Une démo **ne valide pas** l'étape. |
 
 Ces boutons s'appuient sur `js/solver.js`, qui résout chaque étape **depuis n'importe quel mélange** : recherche des coups les plus courts pour la croix, puis les règles de la méthode débutant. Testé sur 300 mélanges aléatoires : 300 réussites, moins de 25 ms par résolution complète.
 
@@ -95,7 +95,7 @@ Résoudre **son vrai cube** à partir de photos :
    La caméra n'est demandée qu'une fois : elle reste allumée (pastille « Caméra active ») jusqu'à la fin du dernier scan.
 3. Une fois tous les scans validés, l'étape **Couleurs détectées** affiche le patron debout. Pour corriger, on touche la case (elle s'encadre) puis la bonne couleur (la case s'anime). S'il reste des problèmes, le titre devient **Anomalies détectées** et l'encadré **Messages d'erreur** les liste avec leur nombre.
 4. L'état est **vérifié** (9 cases par couleur, pièces existantes, coins tournés, arêtes retournées, parité), puis chargé sur le cube 3D.
-5. On le résout avec les outils existants : **étape par étape** dans le mode Apprendre (Aide, Démonstration), ou **toute la solution** dans le lecteur pas à pas.
+5. On le résout avec les outils existants : **étape par étape** dans le mode Apprendre (Pas à pas, Démo), ou **toute la solution** dans le lecteur pas à pas.
 
 La caméra demande une page en `https://` (GitHub Pages) ou `http://localhost`.
 
@@ -155,7 +155,7 @@ rubrikCube/
 │   ├── controls.js       # Souris, tactile (1 et 2 doigts), clavier
 │   ├── notation.js       # Notation ("R U R' U'" ↔ liste de mouvements)
 │   ├── solver.js         # Résolution de chaque étape depuis n'importe quel état
-│   ├── guide.js          # Bouton « Aide » : flèches, attend le bon mouvement (étapes et figures)
+│   ├── guide.js          # Boutons « Pas à pas » / « Aide » : flèches, attend le bon mouvement (étapes et figures)
 │   ├── player.js         # Lecteur pas à pas (solution complète du mode Scanner)
 │   ├── scan.js           # Scanner : lecture des photos, couleurs, vérification de l'état
 │   └── modes/
@@ -195,6 +195,7 @@ On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la
 
 | Version | Contenu |
 |---------|---------|
+| **v0.02.0** | **Apprendre revu** : cube mélangé en arrivant, objectifs courts sans cadre, pastilles et « Précédent / Suivant » retirés au profit de « Étape X / 7 » et du **passage automatique** à l'étape suivante. Boutons **Pas à pas** (avec ‹ Revenir / Suivant › qui font le mouvement), **Aperçu** (patron attendu en fin d'étape) et **Démo** (Pause / Reprendre, Arrêter). Scanner : contenu centré sur l'étape Couleurs détectées. |
 | **v0.01.2** | **Détection des couleurs** : étape **Couleurs détectées** (patron debout, correction « case puis couleur » avec case encadrée et animation), titre **Anomalies détectées** et encadré **Messages d'erreur** avec le nombre d'erreurs. Caméra gardée allumée pendant tous les scans (une seule autorisation), pastille « Caméra active ». Patron debout aussi sur la question de départ. |
 | **v0.01.1** | **Prise de photos du Scanner terminée** : chaque étape (explication, prise de photos, vérification, couleurs lues) occupe la hauteur de l'écran, boutons **📷 Prendre la photo → 📸 Capturer → ✔ Valider** au même endroit, caméra et photo de même taille (la photo garde le carré vu dans la caméra), dessin d'exemple neutre avec les centres en couleur, **↻ Recommencer** pour refaire la photo, passage au scan suivant seulement après validation. Bouton Importer retiré. |
 | **v0.01.0** | **Scanner** en premier dans le menu. Écran de départ simplifié : titre « Scanner un Rubik's Cube » visible sur mobile, patron puis question, boutons **Oui / Non** côte à côte ; sur mobile, l'écran occupe toute la hauteur et le patron est **debout**. Le projet s'ouvre **par double-clic** sur `index.html` (scripts classiques au lieu des modules ES, plus besoin de serveur local). |
@@ -213,7 +214,7 @@ Pour publier une nouvelle version : mettre à jour `js/version.js`, ce tableau e
 - [x] Modèle logique du cube + mouvements
 - [x] Rendu CSS 3D, rotation libre de la vue, zoom
 - [x] Gestes souris et tactile (1 et 2 doigts)
-- [x] Mode Apprendre : Aide, Démonstration, Revenir
+- [x] Mode Apprendre : Pas à pas, Aperçu, Démo
 - [x] Solveur de la méthode débutant
 - [x] Mode Figures
 - [x] Mode Scanner : résoudre un vrai cube à partir de photos

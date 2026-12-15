@@ -2,11 +2,13 @@
  * learn.js — Mode « Apprendre » : méthode débutant, une étape à la fois.
  *
  * Pour chaque étape : son objectif et trois boutons qui agissent sur le cube :
- *   🧭 Aide           → des flèches montrent chaque mouvement à faire soi-même
- *   ↶ Revenir         → retour au point de départ de l'étape, à tout instant
- *   ▶ Démonstration   → le cube fait l'étape tout seul, flèches à l'appui
+ *   🧭 Pas à pas      → des flèches montrent chaque mouvement à faire soi-même
+ *                       (en tournant le cube, ou avec ‹ Revenir / Suivant › qui le font)
+ *   Aperçu            → montre le patron attendu à la fin de l'étape
+ *   ▶ Démo            → le cube fait l'étape tout seul, flèches à l'appui
+ *                       (⏸ Pause / ▶ Reprendre, ⏹ Arrêter pour l'interrompre)
  *
- * On ne passe à l'étape suivante qu'une fois l'étape réussie sur le cube.
+ * Dès que l'étape est réussie sur le cube, on passe tout seul à la suivante.
  */
 (() => {
 'use strict';
@@ -15,6 +17,49 @@ const RC = (window.RC = window.RC || {});
 const { STEPS, stepStatuses } = RC;
 const { formatMove, describeMove, isRotation } = RC;
 const { solveUpTo } = RC;
+const { FACE_NORMALS, faceKeys } = RC;
+
+/**
+ * Étape à partir de laquelle une case est en place (méthode débutant, blanc en haut).
+ * -1 : les centres, toujours en place.
+ */
+function stickerStep(key) {
+  const [pos, normal] = key.split('|').map((part) => part.split(',').map(Number));
+  const kind = pos.filter((v) => v !== 0).length; // 1 centre, 2 arête, 3 coin
+  if (kind === 1) return -1;
+  if (pos[1] === 1) return kind === 2 ? 0 : 1; // croix blanche, puis coins blancs
+  if (pos[1] === 0) return 2; // arêtes du milieu
+  if (normal[1] === -1) return kind === 2 ? 3 : 4; // croix jaune, puis face jaune
+  return kind === 3 ? 5 : 6; // coins jaunes placés, puis arêtes jaunes
+}
+
+/**
+ * Patron debout (blanc en haut, puis orange / vert / rouge, jaune, bleu) du
+ * résultat attendu à l'étape `stepIndex` : les cases pas encore en place sont
+ * grises, celles que l'étape met en place sont mises en avant.
+ */
+function buildPreview(container, stepIndex) {
+  container.innerHTML = '';
+  for (const face of ['U', 'L', 'F', 'R', 'D', 'B']) {
+    const grid = document.createElement('div');
+    grid.className = `scan-net-face face-${face}`;
+    // Sous le jaune, la face bleue se lit tête en bas (comme dans le Scanner)
+    const keys = face === 'B' ? [...faceKeys(face)].reverse() : faceKeys(face);
+    for (const key of keys) {
+      const cell = document.createElement('span');
+      const at = stickerStep(key);
+      cell.className = 'scan-cell';
+      if (at > stepIndex) cell.classList.add('blank');
+      else {
+        cell.dataset.c = face;
+        if (at === stepIndex) cell.classList.add('preview-new');
+        else if (at >= 0) cell.classList.add('preview-old'); // déjà en place avant cette étape
+      }
+      grid.appendChild(cell);
+    }
+    container.appendChild(grid);
+  }
+}
 
 const DEMO_HOLD = 10000; // durée du minuteur après une démonstration (ms)
 
@@ -23,49 +68,51 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 function mountLearn(panel, app) {
   let current = 0; // étape affichée (0 à 6)
   // Point de départ de chaque étape : état des faces + orientation de la vue,
-  // enregistré quand on entre dans l'étape en avançant (pour « Revenir »).
+  // enregistré quand on entre dans l'étape en avançant (pour « Retour »).
   let starts = [];
   const snapshot = () => ({ model: app.model.clone(), orientation: app.view.getOrientation() });
-  let demo = null; // { moves, index, stopped, phase: 'play' | 'timer', wake } pendant une démonstration
-  let frozen = null; // progression figée pendant une démonstration (elle ne valide rien)
+  let demo = null; // { moves, index, stopped, paused, phase: 'play' | 'timer', wait } pendant une démonstration
 
   panel.innerHTML = `
-    <header class="learn-head">
+    <header class="learn-head learn-head-plain">
       <h2>Méthode débutant</h2>
-      <nav class="stepper" aria-label="Étapes"></nav>
     </header>
     <article class="learn-page">
       <div class="page-step"></div>
       <p class="goal"></p>
       <div class="step-tools">
-        <button type="button" class="btn small" data-tool="help" title="Des flèches sur le cube montrent chaque mouvement à faire">🧭 Aide</button>
-        <button type="button" class="btn small" data-tool="back" title="Revenir au point de départ de cette étape">↶ Revenir</button>
-        <button type="button" class="btn small" data-tool="demo" title="Le cube fait l'étape tout seul, flèches à l'appui">▶ Démonstration</button>
+        <button type="button" class="btn small" data-tool="help" title="Des flèches sur le cube montrent chaque mouvement à faire">Pas à pas</button>
+        <button type="button" class="btn small" data-tool="preview" title="Voir le résultat attendu de l'étape">Aperçu</button>
+        <button type="button" class="btn small" data-tool="demo" title="Le cube fait l'étape tout seul, flèches à l'appui">Démo</button>
       </div>
+      <dialog class="preview-dialog">
+        <h3 class="preview-title"></h3>
+        <p class="muted small">Résultat attendu à la fin de l'étape. Les cases encadrées sont celles que l'étape met en place.</p>
+        <div class="scan-net preview-net" aria-label="Patron du cube attendu"></div>
+        <button type="button" class="btn primary" data-tool="preview-close">Fermer</button>
+      </dialog>
       <div class="guide-bar" hidden>
         <div class="guide-info">
           <span class="guide-count muted small"></span>
           <span><code class="token current guide-move"></code> <span class="guide-text"></span></span>
           <div class="timer" hidden><div class="timer-fill"></div></div>
         </div>
-        <button type="button" class="btn small" data-tool="stop">✕ Arrêter</button>
+        <div class="guide-actions">
+          <!-- Pas à pas : Revenir | Arrêter | Suivant — Démo : Pause | Arrêter -->
+          <button type="button" class="btn small" data-tool="step-back" hidden title="Défaire le dernier mouvement">‹ Revenir</button>
+          <button type="button" class="btn small" data-tool="pause" hidden>⏸ Pause</button>
+          <button type="button" class="btn small" data-tool="stop">✕ Arrêter</button>
+          <button type="button" class="btn small primary" data-tool="step-next" hidden title="Faire le mouvement indiqué par les flèches">Suivant ›</button>
+        </div>
       </div>
     </article>
-    <nav class="pager" aria-label="Étapes">
-      <button type="button" class="btn" data-page="-1">‹ Précédent</button>
-      <span class="pager-label muted small"></span>
-      <button type="button" class="btn primary" data-page="1">Suivant ›</button>
-    </nav>
   `;
 
   const $ = (sel) => panel.querySelector(sel);
-  const stepperEl = $('.stepper');
   const stepEl = $('.page-step');
   const goalEl = $('.goal');
   const toolsEl = $('.step-tools');
   const barEl = $('.guide-bar');
-  const prevBtn = $('[data-page="-1"]');
-  const nextBtn = $('[data-page="1"]');
 
   // ------------------------------------------------- Déblocage des étapes
 
@@ -80,55 +127,28 @@ function mountLearn(panel, app) {
   function renderStep() {
     const step = STEPS[current];
     stepEl.innerHTML = `
-      <span class="step-num big">${current + 1}</span>
       <h3>${step.title}</h3>
-      <span class="live"></span>`;
-    goalEl.textContent = `🎯 ${step.goal}`;
-    $('.pager-label').textContent = `Étape ${current + 1} / ${STEPS.length}`;
-    renderProgress();
+      <span class="step-count muted small">Étape ${current + 1} / ${STEPS.length}</span>`;
+    goalEl.textContent = step.goal;
   }
 
-  /** Pastilles, état de l'étape et boutons Précédent / Suivant (après chaque mouvement). */
-  function renderProgress() {
-    // Pendant une démonstration, la progression reste figée : elle ne valide rien
-    const statuses = frozen || stepStatuses(app.model);
-    const firstUndone = statuses.indexOf(false);
-    const unlocked = firstUndone === -1 ? STEPS.length - 1 : firstUndone;
-    const locked = Boolean(demo); // seul « Revenir » est actif pendant la démo
-
-    stepperEl.innerHTML = '';
-    STEPS.forEach((step, i) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'step-dot'
-        + (i === current ? ' active' : '')
-        + (statuses[i] ? ' done' : '')
-        + (i > unlocked ? ' locked' : '');
-      btn.textContent = statuses[i] ? '✔' : String(i + 1);
-      btn.disabled = i > unlocked || locked;
-      btn.title = `${i + 1}. ${step.title}`;
-      btn.setAttribute('aria-label', btn.title);
-      btn.addEventListener('click', () => goTo(i));
-      stepperEl.appendChild(btn);
-    });
-
-    const live = stepEl.querySelector('.live');
-    if (live) {
-      const ok = statuses[current];
-      live.classList.toggle('ok', ok);
-      live.textContent = ok ? '✔ Atteint' : '⏳ En cours';
-    }
-
-    prevBtn.disabled = current === 0 || locked;
-    // Suivant reste gris tant que l'étape n'est pas réussie sur le cube
-    nextBtn.disabled = current === STEPS.length - 1 || !statuses[current] || locked;
-    nextBtn.title = statuses[current] ? '' : 'Réussis cette étape sur le cube pour passer à la suivante';
-  }
+  // Aperçu : le patron du cube tel qu'il doit être à la fin de l'étape
+  const previewEl = $('.preview-dialog');
+  $('[data-tool="preview"]').addEventListener('click', () => {
+    $('.preview-title').textContent = `Étape ${current + 1} : ${STEPS[current].title}`;
+    buildPreview($('.preview-net'), current);
+    previewEl.showModal();
+  });
+  $('[data-tool="preview-close"]').addEventListener('click', () => previewEl.close());
+  // Toucher en dehors de la fenêtre la ferme aussi
+  previewEl.addEventListener('click', (e) => {
+    if (e.target === previewEl) previewEl.close();
+  });
 
   /**
    * Affiche une étape. En avançant (ou la première fois), l'état actuel du cube
    * devient le point de départ de l'étape ; en reculant, on garde celui déjà
-   * enregistré : « Revenir » ramène toujours au vrai début de l'étape.
+   * enregistré : « Retour » ramène toujours au vrai début de l'étape.
    */
   function goTo(index, { force = false } = {}) {
     if (index < 0 || index >= STEPS.length) return;
@@ -142,19 +162,21 @@ function mountLearn(panel, app) {
     renderStep();
   }
 
-  prevBtn.addEventListener('click', () => goTo(current - 1));
-  nextBtn.addEventListener('click', () => goTo(current + 1));
 
   // ---------------------------------------------------------- Aide / Démo
 
   const stepDone = () => stepStatuses(app.model)[current];
 
   function stopAll() {
-    if (demo) {
-      demo.stopped = true;
-      if (demo.wake) demo.wake();
-    }
+    if (demo) stopDemo(demo);
     app.guide.stop();
+  }
+
+  /** Interrompt la démonstration (même en pause) : elle se termine par le retour au début de l'étape. */
+  function stopDemo(run) {
+    run.stopped = true;
+    run.paused = false;
+    if (run.wait) run.wait.finish();
   }
 
   $('[data-tool="help"]').addEventListener('click', () => {
@@ -164,14 +186,44 @@ function mountLearn(panel, app) {
     }
     stopAll();
     app.player.clear();
+    guideHistoryStart = app.history.length;
     app.guide.start(current);
+  });
+
+  // Pas à pas : on peut tourner le cube soi-même, ou laisser les boutons faire le mouvement.
+  let guideHistoryStart = 0; // « Revenir » ne défait que les mouvements faits pendant le pas à pas
+  let stepping = false; // un mouvement lancé par un bouton est en cours
+
+  async function stepWith(action) {
+    if (stepping) return;
+    stepping = true;
+    renderBar();
+    try {
+      await action();
+    } finally {
+      stepping = false;
+      renderBar();
+    }
+  }
+
+  $('[data-tool="step-next"]').addEventListener('click', () => {
+    const move = app.guide.active && app.guide.current;
+    if (!move || isRotation(move)) return; // les retournements du cube se font déjà tout seuls
+    stepWith(() => app.move(move)); // comme un mouvement manuel : le guide passe au suivant
+  });
+
+  $('[data-tool="step-back"]').addEventListener('click', () => {
+    if (app.history.length <= guideHistoryStart) return;
+    // Défaire le dernier mouvement : le guide recalcule et propose de le refaire
+    stepWith(() => app.undo());
   });
 
   /**
    * Démonstration : le cube fait l'étape tout seul, flèches à l'appui.
    * Ensuite un minuteur de 10 s se vide, puis le cube revient tout seul au
    * début de l'étape. Une démonstration ne valide jamais l'étape.
-   * Pendant tout ce temps, seul « Revenir » est actif (la vue reste orientable).
+   * Pendant tout ce temps, la barre propose ⏸ Pause / ▶ Reprendre et ⏹ Arrêter
+   * (la vue reste orientable).
    */
   $('[data-tool="demo"]').addEventListener('click', async () => {
     if (demo) return; // une démonstration à la fois
@@ -189,18 +241,16 @@ function mountLearn(panel, app) {
     }
     stopAll();
     app.player.clear();
-    const run = { moves, index: 0, stopped: false, phase: 'play', wake: null };
+    const run = { moves, index: 0, stopped: false, paused: false, phase: 'play', wait: null };
     demo = run;
-    frozen = stepStatuses(app.model); // la progression ne bouge pas pendant la démo
     app.setLocked(true);
     renderBar();
-    renderProgress();
 
     for (; run.index < moves.length && !run.stopped; run.index++) {
       const move = moves[run.index];
       app.view.setGuide(move);
       renderBar();
-      await pauseOrStop(run, Math.max(350, app.view.duration * 1.5));
+      await demoWait(run, Math.max(350, app.view.duration * 1.5));
       if (run.stopped) break;
       await app.view.turn(move);
     }
@@ -210,20 +260,46 @@ function mountLearn(panel, app) {
       run.phase = 'timer';
       app.view.setGuide(null);
       renderBar();
-      await pauseOrStop(run, DEMO_HOLD);
+      await demoWait(run, DEMO_HOLD);
     }
     await endDemo(run);
   });
 
-  /** Attend `ms`… ou moins si on appuie sur « Revenir » entre-temps. */
-  function pauseOrStop(run, ms) {
+  /**
+   * Attend `ms` pendant la démonstration. Le compte s'arrête pendant une pause
+   * et reprend là où il en était ; « Arrêter » met fin à l'attente tout de suite.
+   * Une pause demandée pendant un mouvement prend effet juste après celui-ci.
+   */
+  function demoWait(run, ms) {
     return new Promise((resolve) => {
-      const timer = setTimeout(resolve, ms);
-      run.wake = () => {
-        clearTimeout(timer);
+      const wait = { remaining: ms, start: 0, timer: null };
+      wait.run = () => {
+        wait.start = performance.now();
+        wait.timer = setTimeout(wait.finish, wait.remaining);
+      };
+      wait.hold = () => {
+        clearTimeout(wait.timer);
+        wait.remaining -= performance.now() - wait.start;
+      };
+      wait.finish = () => {
+        clearTimeout(wait.timer);
+        if (run.wait === wait) run.wait = null;
         resolve();
       };
+      run.wait = wait;
+      if (!run.paused) wait.run();
     });
+  }
+
+  function togglePause() {
+    const run = demo;
+    if (!run || run.stopped) return;
+    run.paused = !run.paused;
+    if (run.wait) {
+      if (run.paused) run.wait.hold();
+      else run.wait.run();
+    }
+    renderBar();
   }
 
   /** Fin de la démonstration : retour au début de l'étape, puis tout se débloque. */
@@ -232,10 +308,8 @@ function mountLearn(panel, app) {
     app.view.setGuide(null);
     await restoreStart();
     demo = null;
-    frozen = null;
     app.setLocked(false);
     renderBar();
-    renderProgress();
   }
 
   /** Retour au point de départ de l'étape : mêmes faces, même orientation, avec une transition. */
@@ -246,20 +320,13 @@ function mountLearn(panel, app) {
     await app.view.restore(start.model, start.orientation);
   }
 
-  $('[data-tool="back"]').addEventListener('click', () => {
-    stopAll();
-    restoreStart();
-  });
 
-  // Bouton de la barre : « Arrêter » pendant l'aide, « Revenir » pendant la démo
+  // Boutons de la barre : « Arrêter » (aide ou démo) et, pendant la démo, « Pause » / « Reprendre »
   $('[data-tool="stop"]').addEventListener('click', () => {
-    if (demo) {
-      demo.stopped = true;
-      if (demo.wake) demo.wake();
-    } else {
-      app.guide.stop();
-    }
+    if (demo) stopDemo(demo);
+    else app.guide.stop();
   });
+  $('[data-tool="pause"]').addEventListener('click', togglePause);
 
   /** Barre affichée pendant l'aide ou la démonstration (remplace les boutons). */
   function renderBar() {
@@ -280,7 +347,7 @@ function mountLearn(panel, app) {
       const move = guide.current;
       // Aide : pas de notation (R, U2…), les flèches sur le cube suffisent
       info = {
-        count: `Aide · mouvement ${guide.index + 1} / ${guide.moves.length}`,
+        count: `Pas à pas · mouvement ${guide.index + 1} / ${guide.moves.length}`,
         move: null,
         text: isRotation(move) ? 'Le cube se retourne tout seul…' : capitalize(describeMove(move)),
       };
@@ -289,11 +356,25 @@ function mountLearn(panel, app) {
     barEl.hidden = !info;
     toolsEl.hidden = Boolean(info);
     if (!info) return;
+    if (demo && demo.paused) info.count += ' · en pause';
     $('.guide-count').textContent = info.count;
     $('.guide-move').hidden = !info.move;
     if (info.move) $('.guide-move').textContent = formatMove(info.move);
     $('.guide-text').textContent = info.text;
-    $('[data-tool="stop"]').textContent = demo ? '↶ Revenir' : '✕ Arrêter';
+    const guiding = !demo && guide.active;
+    const nextBtn = $('[data-tool="step-next"]');
+    const backBtn = $('[data-tool="step-back"]');
+    nextBtn.hidden = !guiding;
+    backBtn.hidden = !guiding;
+    if (guiding) {
+      nextBtn.disabled = stepping || !guide.current || isRotation(guide.current);
+      backBtn.disabled = stepping || app.history.length <= guideHistoryStart;
+    }
+    const pauseBtn = $('[data-tool="pause"]');
+    pauseBtn.hidden = !demo;
+    if (demo) pauseBtn.textContent = demo.paused ? '▶ Reprendre' : '⏸ Pause';
+    pauseBtn.classList.toggle('primary', Boolean(demo && demo.paused));
+    $('[data-tool="stop"]').textContent = demo ? '⏹ Arrêter' : '✕ Arrêter';
 
     // Minuteur : une barre qui se vide en DEMO_HOLD ms
     const timer = $('.timer');
@@ -307,12 +388,31 @@ function mountLearn(panel, app) {
     } else if (!showTimer) {
       timer.hidden = true;
     }
+    // En pause, la barre du minuteur se fige aussi
+    timer.firstElementChild.style.animationPlayState = demo && demo.paused ? 'paused' : 'running';
   }
 
   // ------------------------------------------------------------ Écouteurs
 
-  const offView = app.view.onChange(renderProgress);
   const offGuide = app.guide.onChange(renderBar);
+
+  // Étape réussie (à la main ou en pas à pas) : on passe tout seul à la suivante.
+  // Une démonstration ne valide jamais l'étape : elle est ignorée.
+  let advanceTimer = null;
+  const offView = app.view.onChange((event) => {
+    if (event.type !== 'move' || demo) return;
+    clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(advance, 500); // le temps de voir le dernier mouvement
+  });
+
+  function advance() {
+    if (demo || !stepDone() || current >= STEPS.length - 1) return;
+    const done = STEPS[current];
+    const next = lastUnlocked(); // première étape pas encore réussie (plusieurs peuvent l'être d'un coup)
+    if (next <= current) return;
+    goTo(next);
+    app.toast(`✔ ${done.title} : réussie ! Étape ${next + 1} : ${STEPS[next].title}`);
+  }
   // Nouveau mélange : retour à l'étape 1, avec ce mélange comme point de départ
   const offScramble = app.onScramble(() => {
     starts = [];
@@ -325,11 +425,11 @@ function mountLearn(panel, app) {
   return () => {
     stopAll();
     demo = null;
-    frozen = null;
     app.setLocked(false);
     app.view.setGuide(null);
-    offView();
     offGuide();
+    offView();
+    clearTimeout(advanceTimer);
     offScramble();
   };
 }
