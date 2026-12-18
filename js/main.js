@@ -132,11 +132,12 @@ app.guide = new Guide(app);
 
 // --------------------------------------------------------- État du cube
 
-// Petit message de félicitation quand le cube redevient résolu
+// Petit message de félicitation quand le cube redevient résolu par un mouvement
+// (pas quand une page remet elle-même le cube résolu : reset, retour au départ...)
 let wasSolved = true;
 view.onChange((event) => {
   const solved = model.isSolved();
-  if (solved && !wasSolved && event.type !== 'reset') app.toast('🎉 Cube résolu !');
+  if (solved && !wasSolved && event.type === 'move') app.toast('🎉 Cube résolu !');
   wasSolved = solved;
 });
 

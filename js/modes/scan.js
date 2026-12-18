@@ -19,7 +19,6 @@
 const RC = (window.RC = window.RC || {});
 
 const { COLOR_NAMES } = RC;
-const { STEPS, stepStatuses } = RC;
 const { SCAN_ORDER, ISO_SHOTS, faceKeys, centerKey, faceStickers, isoStickers, isoTemplate, isoFaceMaps, isoSize, refineIsoCorners, samplePoints, classify, detectCenterColors, analyze, solveScanned } = RC;
 
 /** Les photos de chaque méthode. */
@@ -318,15 +317,25 @@ function mountScan(panel, app) {
     </div>
 
     <section class="scan-result" hidden>
-      <p class="goal">✔ Ton cube est sur l'écran. Tiens ton vrai cube <b>exactement comme le cube 3D</b>
-      (même face devant, même face en haut) et fais les mêmes mouvements.</p>
-      <ul class="scan-steps"></ul>
-      <p class="muted small scan-total"></p>
-      <div class="scan-actions">
-        <button type="button" class="btn primary" data-act="learn">🧭 Résoudre étape par étape</button>
-        <button type="button" class="btn" data-act="play">▶ Toute la solution d'un coup</button>
-        <button type="button" class="btn" data-act="edit">✏️ Modifier le scan</button>
-      </div>
+      <article class="learn-page">
+        <div class="step-done" hidden aria-live="polite">
+          <span class="step-done-check" aria-hidden="true">✔</span>
+          <span class="step-done-text">
+            <strong class="step-done-title"></strong>
+            <span class="step-done-next muted small"></span>
+          </span>
+        </div>
+        <div class="page-step">
+          <h3>Cube chargé</h3>
+          <span class="step-count muted small scan-total"></span>
+        </div>
+        <p class="goal">Tiens ton cube comme le cube 3D</p>
+        <div class="step-tools">
+          <button type="button" class="btn small" data-act="learn" title="Résoudre étape par étape, avec des flèches sur le cube">Pas à pas</button>
+          <button type="button" class="btn small" data-act="play" title="Toute la solution d'un coup, dans le lecteur sous le cube">Solution</button>
+          <button type="button" class="btn small" data-act="edit" title="Revenir aux couleurs détectées">Modifier</button>
+        </div>
+      </article>
     </section>
   `;
 
@@ -808,23 +817,38 @@ function mountScan(panel, app) {
     state.loaded = true;
     renderResult();
     render();
+    celebrateLoad();
     await app.view.restore(result.model.clone());
   }
 
-  function renderResult() {
-    const statuses = stepStatuses(solution.model);
-    const list = $('.scan-steps');
-    list.innerHTML = '';
-    STEPS.forEach((step, i) => {
-      const li = document.createElement('li');
-      li.className = statuses[i] ? 'ok' : '';
-      li.textContent = `${statuses[i] ? '✔' : '○'} ${i + 1}. ${step.title}`;
-      list.appendChild(li);
-    });
+  // Cube chargé : encart « ✔ Cube chargé ! », puis la fiche de résolution glisse à sa place
+  let celebrateTimer = null;
+  function celebrateLoad() {
+    const page = resultEl.querySelector('.learn-page');
+    const done = resultEl.querySelector('.step-done');
     const n = solution.moves.length;
-    $('.scan-total').textContent = n
-      ? `Solution complète (méthode débutant) : ${n} mouvements.`
-      : 'Ton cube est déjà résolu ! 🎉';
+    resultEl.querySelector('.step-done-title').textContent = 'Cube chargé !';
+    resultEl.querySelector('.step-done-next').textContent = n ? `Solution en ${n} mouvements` : 'Il est déjà résolu 🎉';
+    clearTimeout(celebrateTimer);
+    done.hidden = false;
+    done.classList.remove('leaving');
+    page.classList.remove('step-enter');
+    page.classList.add('celebrating');
+    celebrateTimer = setTimeout(() => {
+      done.classList.add('leaving');
+      page.classList.remove('celebrating');
+      void page.offsetWidth; // relance l'animation
+      page.classList.add('step-enter');
+      celebrateTimer = setTimeout(() => {
+        done.hidden = true;
+        done.classList.remove('leaving');
+      }, 350);
+    }, 1600);
+  }
+
+  function renderResult() {
+    const n = solution.moves.length;
+    $('.scan-total').textContent = n ? `Solution : ${n} mouvements` : 'Déjà résolu';
     $('[data-act="learn"]').disabled = n === 0;
     $('[data-act="play"]').disabled = n === 0;
   }
@@ -876,7 +900,11 @@ function mountScan(panel, app) {
         renderNet();
       },
       load: loadOnCube,
-      learn: () => app.setMode('learn'),
+      learn: () => {
+        // Apprendre s'ouvre sur l'étape à faire, avec le pas à pas lancé
+        app.setMode('learn');
+        document.querySelector('.panel [data-tool="help"]')?.click();
+      },
       play: () => {
         // Depuis l'état actuel du cube 3D (on a pu le tourner entre-temps)
         const moves = solveScanned(app.model);
@@ -913,6 +941,7 @@ function mountScan(panel, app) {
 
   return () => {
     stopCamera();
+    clearTimeout(celebrateTimer);
     document.body.classList.remove('scan-editing', 'scan-asking', 'scan-shooting');
   };
 }

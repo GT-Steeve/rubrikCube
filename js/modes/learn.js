@@ -78,6 +78,13 @@ function mountLearn(panel, app) {
       <h2>Méthode débutant</h2>
     </header>
     <article class="learn-page">
+      <div class="step-done" hidden aria-live="polite">
+        <span class="step-done-check" aria-hidden="true">✔</span>
+        <span class="step-done-text">
+          <strong class="step-done-title"></strong>
+          <span class="step-done-next muted small"></span>
+        </span>
+      </div>
       <div class="page-step"></div>
       <p class="goal"></p>
       <div class="step-tools">
@@ -405,22 +412,69 @@ function mountLearn(panel, app) {
     advanceTimer = setTimeout(advance, 500); // le temps de voir le dernier mouvement
   });
 
+  // Étape réussie : un encart « ✔ Étape X réussie ! » s'affiche sur la fiche,
+  // puis la fiche de l'étape suivante glisse à sa place.
+  const doneEl = $('.step-done');
+  const pageEl = $('.learn-page');
+  let celebrating = false;
+  let celebrateTimer = null;
+
+  function celebrate(title, nextText, then) {
+    celebrating = true;
+    $('.step-done-title').textContent = title;
+    $('.step-done-next').textContent = nextText;
+    doneEl.hidden = false;
+    doneEl.classList.remove('leaving');
+    pageEl.classList.add('celebrating');
+    celebrateTimer = setTimeout(() => {
+      then?.();
+      doneEl.classList.add('leaving');
+      pageEl.classList.remove('celebrating');
+      celebrateTimer = setTimeout(endCelebration, 350);
+    }, 1600);
+  }
+
+  function endCelebration() {
+    clearTimeout(celebrateTimer);
+    celebrating = false;
+    doneEl.hidden = true;
+    doneEl.classList.remove('leaving');
+    pageEl.classList.remove('celebrating');
+  }
+
+  /** Fait entrer la fiche de l'étape (titre, objectif, boutons) en glissant. */
+  function slideIn() {
+    pageEl.classList.remove('step-enter');
+    void pageEl.offsetWidth; // relance l'animation
+    pageEl.classList.add('step-enter');
+  }
+
   function advance() {
-    if (demo || !stepDone() || current >= STEPS.length - 1) return;
-    const done = STEPS[current];
+    if (demo || celebrating || !stepDone()) return;
+    if (current >= STEPS.length - 1) {
+      celebrate(`Étape ${current + 1} réussie !`, 'Cube résolu, bravo 🎉');
+      return;
+    }
     const next = lastUnlocked(); // première étape pas encore réussie (plusieurs peuvent l'être d'un coup)
     if (next <= current) return;
-    goTo(next);
-    app.toast(`✔ ${done.title} : réussie ! Étape ${next + 1} : ${STEPS[next].title}`);
+    const done = next - current > 1 ? `Étapes ${current + 1} à ${next} réussies !` : `Étape ${current + 1} réussie !`;
+    celebrate(done, `Étape suivante : ${STEPS[next].title}`, () => {
+      const target = lastUnlocked();
+      if (target > current) {
+        goTo(target);
+        slideIn();
+      }
+    });
   }
   // Nouveau mélange : retour à l'étape 1, avec ce mélange comme point de départ
   const offScramble = app.onScramble(() => {
+    endCelebration();
     starts = [];
     goTo(0, { force: true });
   });
 
   renderBar();
-  goTo(0, { force: true });
+  goTo(lastUnlocked(), { force: true }); // un cube scanné peut avoir des étapes déjà faites
 
   return () => {
     stopAll();
@@ -430,6 +484,7 @@ function mountLearn(panel, app) {
     offGuide();
     offView();
     clearTimeout(advanceTimer);
+    clearTimeout(celebrateTimer);
     offScramble();
   };
 }

@@ -6,6 +6,7 @@ v0.01.0 = scanner rubrik's cube commencer
 v0.01.1 = prise de photos terminé 
 v0.01.2 = détection couleure start
 v0.02.0 = Polish UI indication
+v0.03.0 = Interface simplifié + animation étape réussie
 
 ** next Idea **
 poursuivre Instruction étape

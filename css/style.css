@@ -397,32 +397,51 @@ kbd {
 
 .learn-head h2 { font-size: 1.15rem; }
 
-/* Pastilles 1 à 7 */
-.stepper { display: flex; gap: 6px; }
-
-.step-dot {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 0;
-}
-
-.step-dot:hover { border-color: var(--accent); }
-.step-dot.done { background: var(--ok); border-color: var(--ok); color: #fff; }
-.step-dot.active { box-shadow: 0 0 0 3px var(--accent); border-color: var(--accent); }
-.step-dot.locked { opacity: 0.45; cursor: not-allowed; }
-.step-dot.locked:hover { border-color: var(--line); }
-
 .learn-page {
   border-top: 1px solid var(--line);
   padding-top: 14px;
+}
+
+/* Étape réussie : encart de félicitations puis la fiche suivante glisse */
+.learn-page { position: relative; }
+.learn-page.celebrating > :not(.step-done) { opacity: 0; transition: opacity 0.25s; pointer-events: none; }
+.learn-page.step-enter > :not(.step-done) { animation: step-enter 0.4s ease-out; }
+.step-done {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: left;
+  animation: step-done-in 0.35s ease-out;
+}
+.step-done[hidden] { display: none; }
+.step-done.leaving { animation: step-done-out 0.35s ease-in forwards; }
+.step-done-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 700;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent);
+  animation: check-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both, check-ring 1s 0.3s ease-out;
+}
+.step-done-text { display: flex; flex-direction: column; gap: 2px; }
+.step-done-title { color: var(--ok); font-size: 1.1rem; }
+@keyframes step-done-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes step-done-out { to { opacity: 0; transform: translateX(-30px); } }
+@keyframes check-pop { from { transform: scale(0) rotate(-30deg); } to { transform: scale(1) rotate(0); } }
+@keyframes check-ring { to { box-shadow: 0 0 0 14px color-mix(in srgb, var(--ok) 0%, transparent); } }
+@keyframes step-enter { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .step-done, .step-done.leaving, .step-done-check, .learn-page.step-enter > * { animation: none; }
 }
 
 .page-step {
@@ -434,6 +453,9 @@ kbd {
 
 .page-step h3 { font-size: 1.1rem; flex: 1; }
 .step-count { flex: none; white-space: nowrap; } /* « Étape X / 7 » à droite du titre */
+/* Figures : flèches ‹ › autour de « Figure X / N » */
+.fig-nav { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.fig-nav .fig-arrow { padding: 2px 9px; font-size: 1rem; line-height: 1.2; }
 
 /* Aperçu du résultat attendu d'une étape (Apprendre) */
 .preview-dialog {
@@ -976,7 +998,6 @@ body[data-mode="about"] .panel { position: static; max-height: none; }
   /* Apprendre : sans titre ni pastilles sur mobile, l'en-tête vide disparaît */
   .learn-head-plain { display: none; }
   .learn-head-plain + .learn-page { border-top: none; padding-top: 0; }
-  .step-dot { width: 28px; height: 28px; }
   .learn-page { padding-top: 8px; }
   .page-step { margin-bottom: 6px; }
   .page-step h3 { font-size: 1rem; }

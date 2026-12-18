@@ -13,7 +13,6 @@ const RC = (window.RC = window.RC || {});
 
 const { solveUpTo } = RC;
 const { isRotation, invertMove } = RC;
-const { stepStatuses } = RC;
 
 class Guide {
   constructor(app) {
@@ -106,9 +105,8 @@ class Guide {
       if (onDone) onDone();
       return;
     }
-    const done = stepStatuses(this.app.model)[this.step];
+    // La réussite de l'étape est annoncée par le mode Apprendre (encart « Étape X réussie ! »)
     this.stop();
-    if (done) this.app.toast('✔ Étape terminée, bravo !');
   }
 
   /** Appelé après chaque mouvement du cube. */
