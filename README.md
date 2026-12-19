@@ -5,7 +5,7 @@
 <h1 align="center">rubrikCube</h1>
 
 <p align="center">
-  <strong>Version v0.03.0</strong> · HTML / CSS / JS · Licence MIT
+  <strong>Version v0.03.1</strong> · HTML / CSS / JS · Licence MIT
 </p>
 
 Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
@@ -93,12 +93,12 @@ Résoudre **son vrai cube** à partir de photos :
    La caméra n'est demandée qu'une fois : elle reste allumée (pastille « Caméra active ») jusqu'à la fin du dernier scan.
 3. Une fois tous les scans validés, l'étape **Couleurs détectées** affiche le patron debout. Pour corriger, on touche la case (elle s'encadre) puis la bonne couleur (la case s'anime). S'il reste des problèmes, le titre devient **Anomalies détectées** et l'encadré **Messages d'erreur** les liste avec leur nombre.
 4. L'état est **vérifié** (9 cases par couleur, pièces existantes, coins tournés, arêtes retournées, parité), puis chargé sur le cube 3D.
-5. Un encart animé **« ✔ Cube chargé ! »** annonce le nombre de mouvements, puis la fiche **Cube chargé** propose, comme dans Apprendre : **Pas à pas** (ouvre Apprendre avec le guidage lancé), **Solution** (toute la solution dans le lecteur) et **Modifier** (retour aux couleurs détectées).
+5. Un encart animé **« ✔ Cube chargé ! »** annonce le nombre de mouvements, puis la fiche **Cube chargé** propose, comme dans Apprendre : **Pas à pas** (ouvre Apprendre avec le guidage lancé, à la première étape pas encore faite), **Solution** (toute la solution dans le lecteur, la fiche du Scanner s'efface pour lui laisser la place) et **Modifier** (retour aux couleurs détectées). Si des étapes sont déjà faites sur le cube scanné, la fiche l'indique.
 
 La caméra demande une page en `https://` (GitHub Pages) ou `http://localhost`.
 
 ### 5. Page « À propos »
-Le but du projet, son fonctionnement, la technique utilisée et la **version** (aussi affichée dans le pied de page). Le cube n'y est pas affiché : le texte prend toute la largeur.
+Le but du projet, son fonctionnement, la technique utilisée et la **version**, la licence et le lien GitHub (il n'y a plus de pied de page). Le cube n'y est pas affiché : le texte prend toute la largeur.
 
 ### 6. Interface
 - Thème **clair / sombre** (☀️ / 🌙), mémorisé d'une visite à l'autre.
@@ -193,6 +193,7 @@ On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la
 
 | Version | Contenu |
 |---------|---------|
+| **v0.03.1** | Scanner : la fiche **Cube chargé** indique les étapes déjà faites et Apprendre commence à l'étape d'après. Avec **Solution**, la fiche du Scanner s'efface : seuls le cube et le lecteur restent. **Pied de page retiré** (version, licence et GitHub sont dans À propos). |
 | **v0.03.0** | **Interface d'Apprendre partout** : Figures avec flèches **‹ Figure X / 6 ›**, objectifs courts, boutons **Pas à pas** (‹ Revenir / Suivant ›), **Aperçu** (patron de la figure) et **Démo** (Pause / Reprendre, Arrêter). Écran final du Scanner **Cube chargé** avec **Pas à pas / Solution / Modifier**. **Animation de réussite** (encart « ✔ … réussie ! » puis glissement vers la suite) dans Apprendre, Figures et au chargement du cube scanné. Apprendre s'ouvre sur la première étape non faite. Plus de toast « Cube résolu » quand l'appli remet elle-même le cube résolu. |
 | **v0.02.0** | **Apprendre revu** : cube mélangé en arrivant, objectifs courts sans cadre, pastilles et « Précédent / Suivant » retirés au profit de « Étape X / 7 » et du **passage automatique** à l'étape suivante. Boutons **Pas à pas** (avec ‹ Revenir / Suivant › qui font le mouvement), **Aperçu** (patron attendu en fin d'étape) et **Démo** (Pause / Reprendre, Arrêter). Scanner : contenu centré sur l'étape Couleurs détectées. |
 | **v0.01.2** | **Détection des couleurs** : étape **Couleurs détectées** (patron debout, correction « case puis couleur » avec case encadrée et animation), titre **Anomalies détectées** et encadré **Messages d'erreur** avec le nombre d'erreurs. Caméra gardée allumée pendant tous les scans (une seule autorisation), pastille « Caméra active ». Patron debout aussi sur la question de départ. |

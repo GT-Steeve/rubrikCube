@@ -16,7 +16,6 @@ const { mountPatterns } = RC;
 const { Guide } = RC;
 const { mountAbout } = RC;
 const { mountScan } = RC;
-const { VERSION, REPO_URL } = RC;
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -233,8 +232,6 @@ setupKeyboard({
 const MODES = { learn: mountLearn, patterns: mountPatterns, scan: mountScan, about: mountAbout };
 
 // Version affichée dans le pied de page
-$('#app-version').textContent = VERSION;
-$('#repo-link').href = REPO_URL;
 let unmount = null;
 let currentMode = null;
 

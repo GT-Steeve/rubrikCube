@@ -19,6 +19,7 @@
 const RC = (window.RC = window.RC || {});
 
 const { COLOR_NAMES } = RC;
+const { STEPS, stepStatuses } = RC;
 const { SCAN_ORDER, ISO_SHOTS, faceKeys, centerKey, faceStickers, isoStickers, isoTemplate, isoFaceMaps, isoSize, refineIsoCorners, samplePoints, classify, detectCenterColors, analyze, solveScanned } = RC;
 
 /** Les photos de chaque méthode. */
@@ -330,6 +331,7 @@ function mountScan(panel, app) {
           <span class="step-count muted small scan-total"></span>
         </div>
         <p class="goal">Tiens ton cube comme le cube 3D</p>
+        <p class="muted small scan-start-step" hidden></p>
         <div class="step-tools">
           <button type="button" class="btn small" data-act="learn" title="Résoudre étape par étape, avec des flèches sur le cube">Pas à pas</button>
           <button type="button" class="btn small" data-act="play" title="Toute la solution d'un coup, dans le lecteur sous le cube">Solution</button>
@@ -849,6 +851,15 @@ function mountScan(panel, app) {
   function renderResult() {
     const n = solution.moves.length;
     $('.scan-total').textContent = n ? `Solution : ${n} mouvements` : 'Déjà résolu';
+    // Étapes déjà faites sur le cube scanné : Apprendre commencera à la suivante
+    const first = stepStatuses(solution.model).indexOf(false);
+    const startEl = $('.scan-start-step');
+    startEl.hidden = first <= 0;
+    if (first > 0) {
+      const done = first === 1 ? 'Étape 1 déjà faite'
+        : first === 2 ? 'Étapes 1 et 2 déjà faites' : `Étapes 1 à ${first} déjà faites`;
+      startEl.textContent = `✔ ${done} : on commence à l'étape ${first + 1} (${STEPS[first].title}).`;
+    }
     $('[data-act="learn"]').disabled = n === 0;
     $('[data-act="play"]').disabled = n === 0;
   }
@@ -913,6 +924,8 @@ function mountScan(panel, app) {
           return;
         }
         app.loadAlgorithm(moves, 'Solution du cube scanné');
+        // Le lecteur sous le cube prend toute la place : on masque la fiche du Scanner
+        document.body.classList.add('scan-solution');
         app.toast('▶ Lance la lecture sous le cube');
       },
       edit: () => {
@@ -922,6 +935,11 @@ function mountScan(panel, app) {
       },
     };
     if (actions[btn.dataset.act]) actions[btn.dataset.act]();
+  });
+
+  // Lecteur vidé (nouveau mélange, autre solution...) : la fiche du Scanner revient
+  const offPlayer = app.player.onChange(() => {
+    if (!app.player.loaded) document.body.classList.remove('scan-solution');
   });
 
   // -------------------------------------------------------------- Démarrage
@@ -942,7 +960,8 @@ function mountScan(panel, app) {
   return () => {
     stopCamera();
     clearTimeout(celebrateTimer);
-    document.body.classList.remove('scan-editing', 'scan-asking', 'scan-shooting');
+    offPlayer();
+    document.body.classList.remove('scan-editing', 'scan-asking', 'scan-shooting', 'scan-solution');
   };
 }
 
