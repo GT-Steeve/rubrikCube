@@ -488,6 +488,16 @@ kbd {
 
 /* Textes d'objectif (Apprendre, Figures, Scanner) : sans cadre */
 .goal { margin-bottom: 12px; }
+/* Astuce d'une étape (Apprendre) : la formule à retenir, dépliable */
+.step-tip { margin: -4px 0 12px; font-size: 0.9rem; }
+.step-tip summary { cursor: pointer; font-weight: 600; color: var(--accent); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.step-tip summary::marker { content: ''; }
+.step-tip summary::before { content: '▸'; transition: transform 0.2s; }
+.step-tip[open] summary::before { transform: rotate(90deg); }
+.step-tip .step-tip-alg { display: inline-block; margin: 0; font-size: 0.85rem; padding: 2px 8px; }
+.step-tip-intro { margin: 8px 0 4px; }
+.step-tip-steps { margin: 0 0 10px; padding-left: 20px; }
+.step-tip-steps li { margin-bottom: 3px; }
 .scan-start-step { color: var(--ok); margin: -6px 0 12px; } /* étapes déjà faites du cube scanné */
 
 /* Aide | Revenir | Démonstration : trois boutons de même largeur, Revenir au milieu */
@@ -1052,4 +1062,8 @@ body[data-mode="about"] .panel { position: static; max-height: none; }
 
 /* Scanner, « Solution » : seul le lecteur sous le cube reste, la fiche est masquée */
 body.scan-solution #panel { display: none; }
+.player-back { flex: none; }
+body.scan-solution .player-head { align-items: center; }
+body.scan-solution #player-title { flex: 1; }
+body:not(.scan-solution) .player-back { display: none; } /* « Retour » : seulement pour la solution du Scanner */
 body.scan-solution .layout { grid-template-columns: minmax(0, 1fr); max-width: 900px; }

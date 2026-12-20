@@ -7,7 +7,7 @@
 'use strict';
 const RC = (window.RC = window.RC || {});
 
-const VERSION = 'v0.03.1';
+const VERSION = 'v0.03.2';
 
 const REPO_URL = 'https://github.com/GT-Steeve/rubrikCube';
 

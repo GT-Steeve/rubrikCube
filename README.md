@@ -5,7 +5,7 @@
 <h1 align="center">rubrikCube</h1>
 
 <p align="center">
-  <strong>Version v0.03.1</strong> · HTML / CSS / JS · Licence MIT
+  <strong>Version v0.03.2</strong> · HTML / CSS / JS · Licence MIT
 </p>
 
 Application web pour **apprendre à résoudre un Rubik's Cube 3×3** avec la méthode débutant et **réaliser des figures** (fleur, damier…), sur un **cube virtuel en 3D**, sans jamais quitter le cube des yeux.
@@ -49,7 +49,7 @@ La méthode débutant en 7 étapes :
 | 6 | Coins jaunes | Mettre les 4 coins jaunes à leur place |
 | 7 | Arêtes jaunes | Placer les dernières arêtes : cube résolu 🎉 |
 
-Chaque étape tient sur un seul écran, à côté du cube : son **titre**, « **Étape X / 7** », un **objectif** court et trois boutons. En arrivant dans Apprendre, le cube est **mélangé** (sauf s'il vient d'être scanné). Dès qu'une étape est réussie sur le cube, un encart animé **« ✔ Étape X réussie ! »** s'affiche, puis l'étape suivante glisse à sa place. Apprendre s'ouvre sur la première étape pas encore faite. Un nouveau mélange ramène à l'étape 1.
+Chaque étape tient sur un seul écran, à côté du cube : son **titre**, « **Étape X / 7** », un **objectif** court et trois boutons. En arrivant dans Apprendre, le cube est **mélangé** (sauf s'il vient d'être scanné). Dès qu'une étape est réussie sur le cube, un encart animé **« ✔ Étape X réussie ! »** s'affiche, puis l'étape suivante glisse à sa place. Apprendre s'ouvre sur la première étape pas encore faite. Certaines étapes ont une **astuce dépliable** avec la formule à retenir (étape 2 : `R' D' R D`, à répéter jusqu'à ce que le coin soit bien placé), et un bouton pour la jouer une fois. Un nouveau mélange ramène à l'étape 1.
 
 | Bouton | Effet |
 |--------|-------|
@@ -93,7 +93,7 @@ Résoudre **son vrai cube** à partir de photos :
    La caméra n'est demandée qu'une fois : elle reste allumée (pastille « Caméra active ») jusqu'à la fin du dernier scan.
 3. Une fois tous les scans validés, l'étape **Couleurs détectées** affiche le patron debout. Pour corriger, on touche la case (elle s'encadre) puis la bonne couleur (la case s'anime). S'il reste des problèmes, le titre devient **Anomalies détectées** et l'encadré **Messages d'erreur** les liste avec leur nombre.
 4. L'état est **vérifié** (9 cases par couleur, pièces existantes, coins tournés, arêtes retournées, parité), puis chargé sur le cube 3D.
-5. Un encart animé **« ✔ Cube chargé ! »** annonce le nombre de mouvements, puis la fiche **Cube chargé** propose, comme dans Apprendre : **Pas à pas** (ouvre Apprendre avec le guidage lancé, à la première étape pas encore faite), **Solution** (toute la solution dans le lecteur, la fiche du Scanner s'efface pour lui laisser la place) et **Modifier** (retour aux couleurs détectées). Si des étapes sont déjà faites sur le cube scanné, la fiche l'indique.
+5. Un encart animé **« ✔ Cube chargé ! »** annonce le nombre de mouvements, puis la fiche **Cube chargé** propose, comme dans Apprendre : **Pas à pas** (ouvre Apprendre avec le guidage lancé, à la première étape pas encore faite) et **Solution** (toute la solution dans le lecteur, la fiche du Scanner s'efface pour lui laisser la place ; **‹ Retour** dans le lecteur la fait revenir). Si des étapes sont déjà faites sur le cube scanné, la fiche l'indique.
 
 La caméra demande une page en `https://` (GitHub Pages) ou `http://localhost`.
 
@@ -193,6 +193,7 @@ On peut ouvrir directement une page avec `#learn`, `#patterns` ou `#about` à la
 
 | Version | Contenu |
 |---------|---------|
+| **v0.03.2** | Lecteur de la solution du Scanner : bouton **‹ Retour** (arrête la lecture, remet le cube scanné et la fiche **Cube chargé**). Bouton **Modifier** retiré de cette fiche. Étape 2 d'Apprendre : la **formule des coins `R' D' R D`** (version « blanc en haut » du sexy move) expliquée dans une astuce dépliable, avec un bouton pour la jouer une fois. |
 | **v0.03.1** | Scanner : la fiche **Cube chargé** indique les étapes déjà faites et Apprendre commence à l'étape d'après. Avec **Solution**, la fiche du Scanner s'efface : seuls le cube et le lecteur restent. **Pied de page retiré** (version, licence et GitHub sont dans À propos). |
 | **v0.03.0** | **Interface d'Apprendre partout** : Figures avec flèches **‹ Figure X / 6 ›**, objectifs courts, boutons **Pas à pas** (‹ Revenir / Suivant ›), **Aperçu** (patron de la figure) et **Démo** (Pause / Reprendre, Arrêter). Écran final du Scanner **Cube chargé** avec **Pas à pas / Solution / Modifier**. **Animation de réussite** (encart « ✔ … réussie ! » puis glissement vers la suite) dans Apprendre, Figures et au chargement du cube scanné. Apprendre s'ouvre sur la première étape non faite. Plus de toast « Cube résolu » quand l'appli remet elle-même le cube résolu. |
 | **v0.02.0** | **Apprendre revu** : cube mélangé en arrivant, objectifs courts sans cadre, pastilles et « Précédent / Suivant » retirés au profit de « Étape X / 7 » et du **passage automatique** à l'étape suivante. Boutons **Pas à pas** (avec ‹ Revenir / Suivant › qui font le mouvement), **Aperçu** (patron attendu en fin d'étape) et **Démo** (Pause / Reprendre, Arrêter). Scanner : contenu centré sur l'étape Couleurs détectées. |

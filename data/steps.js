@@ -2,6 +2,7 @@
  * steps.js
  * Les 7 étapes de la méthode débutant (couche par couche) et leur objectif (court).
  * Le résultat attendu de chaque étape est montré par le bouton « Aperçu » (mode Apprendre).
+ * `tip` (facultatif) : une formule à retenir pour l'étape, expliquée pas à pas.
  * La résolution de chaque étape (Aide, Démonstration) est dans js/solver.js.
  *
  * Couleurs : U = blanc, D = jaune, F = vert, B = bleu, R = rouge, L = orange.
@@ -20,6 +21,18 @@ const STEPS = [
     id: 'coins-blancs',
     title: 'Les coins blancs',
     goal: 'Compléter la face blanche',
+    tip: {
+      name: 'La formule des coins',
+      alg: "R' D' R D",
+      // Espaces insécables dans la formule : elle ne se coupe pas en fin de ligne
+      intro: 'La version « blanc en haut » du célèbre sexy move (R\u00a0U\u00a0R\'\u00a0U\').',
+      steps: [
+        'Garde la face blanche en haut.',
+        'Tourne la face du bas (D) pour amener le coin blanc juste sous sa place, devant à droite.',
+        'Répète la formule jusqu\'à ce que le coin soit bien placé (6 fois au plus).',
+        'Passe au coin suivant, sans t\'inquiéter du bas qui se mélange.',
+      ],
+    },
   },
   {
     id: 'deuxieme-couronne',

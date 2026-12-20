@@ -335,7 +335,6 @@ function mountScan(panel, app) {
         <div class="step-tools">
           <button type="button" class="btn small" data-act="learn" title="Résoudre étape par étape, avec des flèches sur le cube">Pas à pas</button>
           <button type="button" class="btn small" data-act="play" title="Toute la solution d'un coup, dans le lecteur sous le cube">Solution</button>
-          <button type="button" class="btn small" data-act="edit" title="Revenir aux couleurs détectées">Modifier</button>
         </div>
       </article>
     </section>
@@ -928,14 +927,21 @@ function mountScan(panel, app) {
         document.body.classList.add('scan-solution');
         app.toast('▶ Lance la lecture sous le cube');
       },
-      edit: () => {
-        state.loaded = false;
-        app.player.clear();
-        render();
-      },
     };
     if (actions[btn.dataset.act]) actions[btn.dataset.act]();
   });
+
+  // « ‹ Retour » du lecteur : on arrête la solution et on revient à la fiche du cube chargé
+  const backBtn = document.querySelector('[data-player-back]');
+  async function backToResult() {
+    app.player.clear(); // arrête la lecture ; la fiche du Scanner revient (voir plus bas)
+    for (let i = 0; i < 40 && app.player.busy; i++) await new Promise((r) => setTimeout(r, 50));
+    if (solution) {
+      app.clearHistory();
+      await app.view.restore(solution.model.clone()); // le cube tel qu'il a été scanné
+    }
+  }
+  backBtn?.addEventListener('click', backToResult);
 
   // Lecteur vidé (nouveau mélange, autre solution...) : la fiche du Scanner revient
   const offPlayer = app.player.onChange(() => {
@@ -961,6 +967,7 @@ function mountScan(panel, app) {
     stopCamera();
     clearTimeout(celebrateTimer);
     offPlayer();
+    backBtn?.removeEventListener('click', backToResult);
     document.body.classList.remove('scan-editing', 'scan-asking', 'scan-shooting', 'scan-solution');
   };
 }

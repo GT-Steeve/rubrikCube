@@ -8,7 +8,9 @@ v0.01.2 = détection couleure start
 v0.02.0 = Polish UI indication
 v0.03.0 = Interface simplifié + animation étape réussie
 v0.03.1 = test après tout d'un coup photos scanner
+v0.03.2 = bouton Retour dans le lecteur de solution + formule R' D' R D présenté
 
 ** next Idea **
 poursuivre Instruction étape
 faciliter les mouvement du cube via un bouton avancer où revenir
+revoir formule R' D' R D expliquée à l'étape 2

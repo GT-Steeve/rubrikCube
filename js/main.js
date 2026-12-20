@@ -182,7 +182,7 @@ playerEl.addEventListener('click', (e) => {
     next: () => player.next(),
     finish: () => player.finish(),
   };
-  actions[btn.dataset.act]();
+  actions[btn.dataset.act]?.();
 });
 
 // ------------------------------------------------------- Outils de scène

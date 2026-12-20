@@ -15,7 +15,7 @@
 const RC = (window.RC = window.RC || {});
 
 const { STEPS, stepStatuses } = RC;
-const { formatMove, describeMove, isRotation } = RC;
+const { formatMove, describeMove, isRotation, parseAlgorithm } = RC;
 const { solveUpTo } = RC;
 const { FACE_NORMALS, faceKeys } = RC;
 
@@ -87,6 +87,12 @@ function mountLearn(panel, app) {
       </div>
       <div class="page-step"></div>
       <p class="goal"></p>
+      <details class="step-tip" hidden>
+        <summary><span class="step-tip-name"></span> <code class="alg step-tip-alg"></code></summary>
+        <p class="muted small step-tip-intro"></p>
+        <ol class="step-tip-steps"></ol>
+        <button type="button" class="btn small" data-tool="tip-play" title="Le cube fait la formule une fois">Faire la formule une fois</button>
+      </details>
       <div class="step-tools">
         <button type="button" class="btn small" data-tool="help" title="Des flèches sur le cube montrent chaque mouvement à faire">Pas à pas</button>
         <button type="button" class="btn small" data-tool="preview" title="Voir le résultat attendu de l'étape">Aperçu</button>
@@ -137,7 +143,42 @@ function mountLearn(panel, app) {
       <h3>${step.title}</h3>
       <span class="step-count muted small">Étape ${current + 1} / ${STEPS.length}</span>`;
     goalEl.textContent = step.goal;
+    renderTip(step.tip);
   }
+
+  // Astuce : une formule à retenir pour l'étape (ex. R' D' R D pour les coins blancs)
+  const tipEl = $('.step-tip');
+  function renderTip(tip) {
+    tipEl.hidden = !tip;
+    if (!tip) return;
+    tipEl.open = false;
+    $('.step-tip-name').textContent = tip.name;
+    $('.step-tip-alg').textContent = tip.alg;
+    $('.step-tip-intro').textContent = tip.intro;
+    const list = $('.step-tip-steps');
+    list.innerHTML = '';
+    for (const text of tip.steps) {
+      const li = document.createElement('li');
+      li.textContent = text;
+      list.appendChild(li);
+    }
+  }
+
+  // « Faire la formule une fois » : comme des mouvements à la main (annulables)
+  let tipPlaying = false;
+  $('[data-tool="tip-play"]').addEventListener('click', async () => {
+    const tip = STEPS[current].tip;
+    if (!tip || tipPlaying || demo) return;
+    tipPlaying = true;
+    const btn = $('[data-tool="tip-play"]');
+    btn.disabled = true;
+    try {
+      for (const move of parseAlgorithm(tip.alg)) await app.move(move);
+    } finally {
+      tipPlaying = false;
+      btn.disabled = false;
+    }
+  });
 
   // Aperçu : le patron du cube tel qu'il doit être à la fin de l'étape
   const previewEl = $('.preview-dialog');
